@@ -1,0 +1,16 @@
+[START wing=neg] target_anchors=8 budget_cap=$17.00 bal=$119.93
+[RENT] Creating 4x RTX 5090 offer=58667292 dph=$2.7276/hr loc=Thailand, TH image=nvidia/cuda:12.8.1-devel-ubuntu22.04
+[CREATED] inst_id=63717382
+  [WAIT] inst=63717382 status=None host=ssh7.vast.ai:25404 (1s)
+  [WAIT] inst=63717382 status=None host=ssh7.vast.ai:25404 (10s)
+  [WAIT] inst=63717382 status=None host=ssh7.vast.ai:25404 (19s)
+  [WAIT] inst=63717382 status=loading host=ssh7.vast.ai:25404 (28s)
+  [WAIT] inst=63717382 status=created host=ssh7.vast.ai:25404 (37s)
+  [WAIT] inst=63717382 status=running host=ssh7.vast.ai:25404 (46s)
+[SSH READY] ssh7.vast.ai:25404 in 59.5s
+Warning: Permanently added '[ssh7.vast.ai]:25404' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+Warning: Permanently added '[ssh7.vast.ai]:25404' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!

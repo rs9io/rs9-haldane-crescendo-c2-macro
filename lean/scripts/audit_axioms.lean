@@ -1,0 +1,8 @@
+import HaldaneMacroBand
+
+#print axioms HaldaneMacroBand.MacroBandTheorem.haldane_option_a_band_gap_896
+#print axioms HaldaneMacroBand.MacroBandTheorem.haldane_option_a_band_gap_896_charpoly
+#print axioms HaldaneMacroBand.MacroBandTheorem.haldane_option_b_band_gap_896
+#print axioms HaldaneMacroBand.MacroBandTheorem.haldane_option_b_band_gap_896_charpoly
+#print axioms HaldaneMacroBand.MacroBandTheorem.haldane_option_c_macro_band_gap_896
+#print axioms HaldaneMacroBand.MacroBandTheorem.haldane_option_c_macro_band_gap_896_charpoly

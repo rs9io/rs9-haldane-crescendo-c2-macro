@@ -1,0 +1,68 @@
+{
+  "schema": "rs9-haldane-vast-billing-receipt-v1",
+  "ticket": "RS9-1480",
+  "planned_budget_cap_usd": 58.0,
+  "actual_audit_ceiling_usd": 65.0,
+  "outage_note": "Estimated spend comprises ~$53.30 active compute across the 3 production rigs, $1.29 on aborted hardware-disagreement instance 63717382, and ~$8.40 estimated post-completion idle on 63696149 and 63717354 during a 3h local controller outage (08:49-11:48 AEDT) before recovery & destruction at 11:49-11:50 AEDT (exact remote completion timestamps were not persisted in receipts).",
+  "instances_created": 4,
+  "all_destroyed_verified": true,
+  "total_estimated_spend_usd": 62.995,
+  "instances": [
+    {
+      "phase": "option_b_15anchors",
+      "instance_id": 63696149,
+      "gpu_name": "RTX 5090",
+      "num_gpus": 4,
+      "dph_total": 2.577777777777778,
+      "elapsed_s": 42362.0,
+      "elapsed_hr": 11.7672,
+      "estimated_instance_cost_usd": 30.3333,
+      "anchors_downloaded": 15,
+      "reason": "completed_all_anchors_recovered_after_server_restart",
+      "destroyed_verified": true,
+      "timestamp": "2026-12-03T11:49:40+1100"
+    },
+    {
+      "phase": "option_c_wing_pos",
+      "instance_id": 63717354,
+      "gpu_name": "RTX 5090",
+      "num_gpus": 4,
+      "dph_total": 1.880474074074074,
+      "elapsed_s": 32657.6,
+      "elapsed_hr": 9.0716,
+      "estimated_instance_cost_usd": 17.0588,
+      "anchors_downloaded": 10,
+      "reason": "completed_all_anchors_recovered_after_server_restart",
+      "destroyed_verified": true,
+      "timestamp": "2026-12-03T11:50:56+1100"
+    },
+    {
+      "phase": "option_c_wing_neg",
+      "instance_id": 63720911,
+      "gpu_name": "RTX 5090",
+      "num_gpus": 4,
+      "dph_total": 2.7457777777777777,
+      "elapsed_s": 18764.7,
+      "elapsed_hr": 5.2124,
+      "estimated_instance_cost_usd": 14.3122,
+      "anchors_downloaded": 8,
+      "reason": "completed_all_anchors",
+      "destroyed_verified": true,
+      "timestamp": "2026-12-03T08:29:32+1100"
+    },
+    {
+      "phase": "option_c_wing_neg_aborted_hwfault",
+      "instance_id": 63717382,
+      "gpu_name": "RTX 5090",
+      "num_gpus": 4,
+      "dph_total": 2.7364444444444445,
+      "elapsed_s": 1698.0,
+      "elapsed_hr": 0.4717,
+      "estimated_instance_cost_usd": 1.2907,
+      "anchors_downloaded": 0,
+      "reason": "reproducible_device_disagreement_on_GPU2_blacklisted_136815",
+      "destroyed_verified": true,
+      "timestamp": "2026-12-03T03:14:59+1100"
+    }
+  ]
+}

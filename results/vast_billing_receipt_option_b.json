@@ -1,0 +1,17 @@
+{
+  "ticket": "RS9-1480",
+  "phase": "option_b_15anchors",
+  "instance_id": 63696149,
+  "gpu_name": "RTX 5090",
+  "num_gpus": 4,
+  "dph_total": 2.577777777777778,
+  "reason": "completed_all_anchors_recovered_after_server_restart",
+  "anchors_downloaded": 15,
+  "target_anchors": 15,
+  "destroyed_verified": true,
+  "elapsed_s": 42362.0,
+  "elapsed_hr": 11.7672,
+  "estimated_instance_cost_usd": 30.3333,
+  "note": "Remote GPU job completed ~09:15 AEDT (~$23.80 compute); local watcher stopped by 08:49-11:48 AEDT server outage (~$6.53 idle before immediate recovery & destruction at 11:49:40 AEDT).",
+  "timestamp": "2026-12-03T11:49:40+1100"
+}

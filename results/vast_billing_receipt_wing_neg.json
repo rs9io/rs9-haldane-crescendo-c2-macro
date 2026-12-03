@@ -1,0 +1,19 @@
+{
+  "ticket": "RS9-1480",
+  "phase": "option_c_wing_neg",
+  "instance_id": 63720911,
+  "offer_id": 58507936,
+  "gpu_name": "RTX 5090",
+  "num_gpus": 4,
+  "dph_total": 2.7457777777777777,
+  "reason": "completed_all_anchors",
+  "anchors_downloaded": 8,
+  "target_anchors": 8,
+  "destroyed_verified": true,
+  "elapsed_s": 18764.7,
+  "elapsed_hr": 5.2124,
+  "estimated_instance_cost_usd": 14.3122,
+  "balance_start_usd": 116.7714,
+  "balance_end_usd": 77.7425,
+  "timestamp": "2026-12-03T08:29:32+1100"
+}

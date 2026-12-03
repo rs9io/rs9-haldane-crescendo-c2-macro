@@ -1,0 +1,10 @@
+name = "HaldaneMacroBand"
+version = "0.1.0"
+defaultTargets = ["HaldaneMacroBand"]
+
+[[require]]
+name = "HaldaneD6Transport"
+path = "vendor/HaldaneD6Transport"
+
+[[lean_lib]]
+name = "HaldaneMacroBand"

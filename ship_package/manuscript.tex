@@ -1,0 +1,384 @@
+\documentclass[11pt,a4paper]{article}
+
+\usepackage[left=0.84in,right=0.84in,top=0.78in,bottom=0.78in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{caption}
+\usepackage[
+  colorlinks=true,
+  linkcolor=blue!55!black,
+  citecolor=blue!55!black,
+  urlcolor=blue!55!black,
+  pdftitle={Lean 4 Certification of a Macroscopic Uniform Finite-Volume Haldane Spectral-Gap Band},
+  pdfauthor={Dale Richards-Smith},
+  pdfsubject={math-ph; cond-mat.str-el},
+  pdfcreator={LaTeX},
+  pdfproducer={LaTeX}
+]{hyperref}
+
+\captionsetup{font=small,labelfont=bf}
+\setlength{\parskip}{2.1pt}
+\setlength{\parindent}{14pt}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\id}[1]{\texttt{#1}}
+\newcommand{\Tr}{\operatorname{Tr}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\N}{\mathbb{N}}
+
+\title{\textbf{Lean~4 Certification of a Macroscopic Uniform Finite-Volume Haldane Spectral-Gap Band}}
+\author{Dale Richards-Smith\\
+\small RS9 Systems (\href{https://rs9.com.au}{\texttt{rs9.com.au}})\\
+\small \href{mailto:lab@rs9.com.au}{\texttt{lab@rs9.com.au}}}
+\date{December 3, 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Conditional on the explicit typed external hypothesis \texttt{MacroBandEnclosures} (zero custom axioms), we present a machine-checked Lean~4.36.0 certification of a uniform finite-volume spectral gap and unique ground state for the periodic spin-1 Heisenberg chain with uniaxial single-ion anisotropy, $H_L(D) = \sum_{j=1}^L (\mathbf{S}_j \cdot \mathbf{S}_{j+1} + D (S_j^z)^2)$, across the unbroken macroscopic interval $D \in [-3/20, +1/4]$ ($\Delta D = 0.400$). For every real $D \in [-3/20, +1/4]$ and every even length $L \ge 896$, the spectral gap satisfies $\gamma_L(D) > \log(20)/352 > 0.00851$ (with nested theorems on $[-1/20, +1/20]$ and $[-1/10, +3/20]$); no infinite-volume ground state is constructed, though this implies $\liminf_{\text{even } L \to \infty} \gamma_L(D) \ge \log(20)/352$. The Lean~4 package (\texttt{HaldaneMacroBand}, 114 files, 82,360 lines, zero escape hatches, axioms strictly within \texttt{[propext, Classical.choice, Quot.sound]}, replayed by \texttt{leanchecker {-}{-}fresh}) verifies the full analytic deduction in-kernel: axial $D_4$ 4-seam reduction, zero-transcendental convexity, degree-14 affine filters, canonical shift rescaling, and all 32 all-even ($L \ge 112$) variational matrix-product-state certificates with zero external variational oracle. As in every large-Hilbert-space purity-bootstrap proof to date, direct matrix exponentiation on dimension $3^{14} = 4{,}782{,}969$ lies outside Lean's kernel; the 66 canonical rational trace and $(S_j^z)^2$-weighted-trace enclosures at 33 anchors ($n = 4\dots 14$, $b \in \{14, 22\}$) are verified externally via exact 128-bit integer GPU Chebyshev arithmetic, 60-digit Arb containment at $n \le 6$, sampled bit-exact CPU/GPU parity at $n = 4\dots 8, 11, 12$, and non-rigorous FP64 Bloch/Lanczos cross-checks.
+\end{abstract}
+
+\section{Introduction}
+\label{sec:intro}
+
+Haldane's prediction that integer-spin antiferromagnetic chains possess a non-vanishing bulk spectral gap~\cite{haldane1983a,haldane1983b} has recently become amenable to rigorous computer-assisted proofs through the finite-temperature purity bootstrap introduced for the periodic isotropic spin-1 chain ($D = 0$) in Ref.~\cite{openai2026haldane}. Rapid follow-up advances established translation-invariant infinite-volume ground-state uniqueness, a local spectral gap, and a uniform even-periodic gap $\ge \log(10)/392$ for even site count $N \ge 960$ (Tasaki's half-chain index $L_{\mathrm{T}} = N/2 \ge 480$) at $|D| \le 5\times 10^{-9}$~\cite{tasaki2026}, higher-dimensional and tensor-network extensions including a two-dimensional spin-$1/2$ square-lattice Heisenberg bilayer~\cite{grover2026}, sharper $D = 0$ finite-volume gap bounds ($\Delta_L > 0.072901771$ for even $L \ge 36$) together with Lean~4 formalizations of purity-bootstrap deductions from certified seeds---alongside in-kernel checks of $n = 4$ spin-1 trace totals, 72- and 120-site integer trial contractions, and a small-ring mixed-field Ising seed~\cite{lu2026}---and a Lean~4 continuous-band proof on the local neighborhood $|D/J - 1/4| \le 10^{-6}$ for even $L \ge 1792$~\cite{richards2026d025}.
+
+In the $(J=1, D)$ phase diagram of the uniaxial spin-1 Heisenberg chain~\cite{chen2003},
+\begin{equation}
+  H_L(D) \;=\; \sum_{j=1}^{L} \Bigl( \mathbf{S}_j \cdot \mathbf{S}_{j+1} + D (S_j^z)^2 \Bigr),
+  \qquad \mathbf{S}_{L+1} \equiv \mathbf{S}_1,
+  \label{eq:hamiltonian}
+\end{equation}
+high-precision numerical studies place the symmetry-protected topological Haldane phase between an easy-axis Ising transition to the N\'eel phase at $D_{c1} \approx -0.315 \pm 0.003$~\cite{ueda2008} and a positive-anisotropy Gaussian transition to the large-$D$ trivial phase at $D_{c2} \approx +0.96845(8)$~\cite{hu2011}. Bridging from single-point or microscopic ($\Delta D \sim 10^{-8}\text{--}10^{-6}$) gap proofs to a \emph{macroscopic}, unbroken interval inside the Haldane phase faces three concrete obstructions:
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+\item \emph{In-recurrence interval blowup:} Propagating intervals in $D$ directly through a Chebyshev matrix-exponential recurrence triggers exponential Perron wrapping, making naive interval propagation unusable at $n = 14$ ($\dim = 3^{14} = 4{,}782{,}969$).
+\item \emph{Symmetry breaking away from $D = 0$:} Non-zero single-ion anisotropy reduces $SO(3)$ spin rotation symmetry to $O(2)$ and breaks the degeneracy between $R_x$ and $R_z$ symmetry twists, requiring a four-seam axial dihedral ($D_4$) sector decomposition across every ring size $n = 4\dots 14$.
+\item \emph{Variational transfer-matrix slowdown in the wings:} Moving toward the negative-anisotropy N\'eel wing ($D < -0.11$) or the positive-anisotropy regime ($D > +0.18$) pushes subleading negative transfer-matrix eigenvalues of finite-bond-dimension matrix product states (MPS) toward unity, defeating undeflated pure-kernel variational bounds.
+\end{enumerate}
+
+In this paper we resolve all three obstructions in a single self-contained Lean~4.36.0 formalization (\id{HaldaneMacroBand}), certifying an unbroken macroscopic interval $D \in [-3/20, +1/4]$ of total width $\Delta D = 0.400$---spanning approximately $48\%$ of the distance from $D = 0$ toward the N\'eel boundary $D_{c1} \approx -0.315$, $26\%$ of the distance toward the large-$D$ boundary $D_{c2} \approx +0.96845$ in the positive-anisotropy regime, and $31.2\%$ of the full Haldane phase width (Figure~\ref{fig:band}(a)).
+
+\subsection{Explicit Two-Layer Trust Architecture}
+\label{sec:trust_arch}
+
+A central goal of this work is keeping the formal proof boundary completely explicit rather than hidden behind custom axioms or unverified oracles:
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item \textbf{Layer 1 (Pure Lean~4.36.0 proof kernel):} Every mathematical step from finite-size trace enclosures to the uniform periodic spectral gap---including the concrete finite-dimensional spin-1 Hamiltonian \id{H\_spin1}, $D_4$ 4-seam sector projection, zero-transcendental convexity bounds, degree-14 one-sided affine polynomial filters, reduced-temperature transfer, canonical anchor-shift rescaling via degree-5 Taylor bounds, coupled spatial--temporal bootstrap iteration, and all 32 all-even ($L \ge 112$) variational MPS Rayleigh bounds (zero external variational oracle)---is checked inside Lean~4's kernel with zero \texttt{sorry}, zero \texttt{native\_decide}, zero custom axioms, and independent replay by \texttt{leanchecker {-}{-}fresh}.
+\item \textbf{Layer 2 (Explicit typed external hypothesis \id{MacroBandEnclosures}):} Direct kernel evaluation of $\Tr(\exp(-b H_n))$ and $\Tr(V_n \exp(-b H_n))$ on dimension $3^{14} = 4{,}782{,}969$ is computationally infeasible inside Lean~4 today (unlike small-ring seeds such as the mixed-field Ising seed and $n = 4$ spin-1 checks in Ref.~\cite{lu2026}, every large-Hilbert-space spin-chain and ladder purity-bootstrap formalization relies on externally certified finite-size trace data). All 66 canonical anchor-temperature tables (33 unique anchors $\times$ $b \in \{14, 22\}$, 1,452 total $(D, n, \text{seam})$ GPU records) enter exclusively as typed fields of \id{MacroBandEnclosures}, with each unique anchor appearing exactly once and audited externally by exact 128-bit integer Chebyshev arithmetic, 60-digit Arb ball containments, bit-exact 256-bit CPU/GPU parity up to $n = 12$, and independent floating-point cross-checks (Section~\ref{sec:gpu}).
+\end{itemize}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig1_macro_band_and_defects.pdf}
+  \caption{\textbf{(a)} Unbroken certified Haldane spectral-gap band $D \in [-3/20, +1/4]$ ($\Delta D = 0.400$, Option~C headline theorem) and nested Options~A and~B placed within the $(J{=}1, D)$ spin-1 phase diagram~\cite{chen2003} ($D_{c1} \approx -0.315$~\cite{ueda2008}; $D_{c2} \approx +0.96845$~\cite{hu2011}), alongside prior certified points and local bands~\cite{openai2026haldane,tasaki2026,lu2026,richards2026d025}. \textbf{(b)} Final 4-round certified spatial ($\max p_4$) and temporal ($\max q_4$) bootstrap defects across all 32 chords (48 sub-chords), all strictly below the certification threshold $0.01$ (tightest: \texttt{Chord\_16}, $\max p_4 = 9.1824\times 10^{-3}$).}
+  \label{fig:band}
+\end{figure}
+
+\section{Model, Main Theorems, and Finite-Volume Scope}
+\label{sec:main}
+
+On a periodic ring of $L \ge 4$ spin-1 sites, let $\mathcal{H}_L = (\mathbb{C}^3)^{\otimes L}$ (indexed by \id{Spin1Cfg L} of cardinality $3^L$) carry the standard spin-1 operators $\mathbf{S}_j = (S_j^x, S_j^y, S_j^z)$ acting on site $j$. Within \id{PurityBootstrap.\allowbreak Spin1Hamiltonian}, the concrete real-symmetric twisted ring Hamiltonian \id{H\_spin1 L hL D g} is defined directly on \id{Spin1Cfg L} with boundary twist $g \in \{\id{rotI}, \id{rotZ}, \id{rotX}, \id{rotF}\}$ on the closing bond $(L, 1)$ (where \id{rotI} is the untwisted periodic ring~\eqref{eq:hamiltonian}, \id{rotZ} $= R_z(\pi)$, \id{rotX} $= R_x(\pi)$, and \id{rotF} $= R_z(\pi/2)$). We write $V_n = \sum_{j=1}^n (S_j^z)^2$ for the diagonal single-ion anisotropy operator on a ring of length $n$.
+
+For a canonical anchor $D_k \in \Q$, canonical shift $a_k \in \Q$, and inverse temperature $b \in \{14, 22\}$, an \id{AnchorTable} stores $11 \times 4 = 44$ exact rational boxes $[z_{\mathrm{lo}}, z_{\mathrm{hi}}] \times [v_{\mathrm{lo}}, v_{\mathrm{hi}}]$ for $n \in \{4, \dots, 14\}$ and $g \in \{I, R_z, R_x, R_4\}$. The predicate \id{AnchorEnclosed D a b tbl} asserts that for every $(n, g)$ in the table,
+\begin{align}
+  z_{\mathrm{lo}} &\;\le\; \Tr\!\bigl(e^{-b (H_n(D, g) + a n I)}\bigr) \;\le\; z_{\mathrm{hi}}, \label{eq:enc_z} \\
+  v_{\mathrm{lo}} &\;\le\; \Tr\!\bigl(V_n\, e^{-b (H_n(D, g) + a n I)}\bigr) \;\le\; v_{\mathrm{hi}}. \label{eq:enc_v}
+\end{align}
+The record \id{MacroBandEnclosures} bundles exactly $33 \times 2 = 66$ such \id{AnchorEnclosed} hypotheses across the 33 unique anchors partitioning $[-3/20, +1/4]$.
+
+\begin{theorem}[Unbroken macroscopic uniform finite-volume Haldane spectral-gap band]
+\label{thm:main}
+Assume \id{enc : MacroBandEnclosures}. Then for every real single-ion anisotropy $D \in [-3/20, +1/4]$ and every even length $L \ge 896$, the periodic spin-1 Hamiltonian $H_L(D) = \id{H\_spin1}\; L\; \_\; D\; \id{rotI}$ on $(\mathbb{C}^3)^{\otimes L}$ has a unique ground-state eigenvalue $E_0(L, D)$ and a uniform finite-volume spectral gap
+\begin{equation}
+  \gamma_L(D) \;=\; E_1(L, D) - E_0(L, D) \;>\; \frac{\log 20}{352} \;>\; 0.00851.
+  \label{eq:gap_bound}
+\end{equation}
+Equivalently, the characteristic polynomial roots of $H_L(D)$ decompose as a multiset $E_0 ::_m \mathrm{rest}$ with $|\mathrm{rest}| + 1 = 3^L$ and $E - E_0 > \log(20)/352$ for every $E \in \mathrm{rest}$.
+\end{theorem}
+
+In \id{MacroBandTheorem.lean}, Theorem~\ref{thm:main} is formalized as \id{haldane\_\allowbreak option\_\allowbreak c\_\allowbreak macro\_\allowbreak band\_\allowbreak gap\_\allowbreak 896} and its characteristic-polynomial form \id{haldane\_\allowbreak option\_\allowbreak c\_\allowbreak macro\_\allowbreak band\_\allowbreak gap\_\allowbreak 896\_\allowbreak charpoly}, together with two nested sub-band pairs over \id{MacroBandEnclosures}: Option~A on $D \in [-1/20, +1/20]$ (4 chords, 5 anchors) and Option~B on $D \in [-1/10, +3/20]$ (14 chords, 15 anchors). All six exported theorems are verified by \id{lean/\allowbreak scripts/\allowbreak audit\_\allowbreak axioms.lean} to depend exclusively on \id{[propext, Classical.choice, Quot.sound]} and checked against concrete \id{H\_spin1} signatures by \id{lean/\allowbreak scripts/\allowbreak replay\_\allowbreak root.lean}.
+
+\begin{remark}[Finite-volume scope]
+\label{rem:scope}
+Theorem~\ref{thm:main} establishes a \emph{uniform finite-volume} spectral gap and ground-state uniqueness on even periodic rings $L \ge 896$ across all $D \in [-3/20, +1/4]$. It implies the uniform even-ring asymptotic lower bound $\liminf_{\text{even } L \to \infty} \gamma_L(D) \ge \log(20)/352 > 0.00851$, but does \emph{not} construct an infinite-volume GNS ground state or prove infinite-volume uniqueness (cf.\ Tasaki~\cite{tasaki2026} for $|D| \le 5\times 10^{-9}$), nor does it cover odd periodic lengths or even lengths $L < 896$.
+\end{remark}
+
+Table~\ref{tab:chords32} summarizes all 32 contiguous chords covering $[-3/20, +1/4]$, ordered left-to-right in $D$, together with their exact rational intervals, sub-chord counts, pure-kernel MPS deflation modes, bond dimensions $\chi$, upward-rounded contraction caps $q/\mu_0$, and final 4-round certified spatial and temporal defects $\max p_4, \max q_4 \le 0.01$.
+
+\begin{table}[t]
+\centering
+\caption{Complete 32-chord partition of $D \in [-3/20, +1/4]$ ($\Delta D = 0.400$, 33 unique anchors, 48 sub-chords). Every chord closes in 4 bootstrap rounds to even $L \ge 896$ with uniform gap $\gamma_L > \log(20)/352 > 0.00851$. Reported $q/\mu_0$, $\max p_4$, and $\max q_4$ are upward-rounded upper bounds (exact or rounded upward) on the exact Lean-certified rationals.}
+\label{tab:chords32}
+\scriptsize
+\setlength{\tabcolsep}{4.8pt}
+\renewcommand{\arraystretch}{1.04}
+\begin{tabular}{@{}lcrcrccrr@{}}
+\toprule
+Chord & Interval $[D_0, D_1]$ & Width & Sub & Mode & $\chi$ & $q/\mu_0$ & $\max p_4$ & $\max q_4$ \\
+\midrule
+\texttt{Chord\_14} & $[-3/20,\,-59/400]$ & $0.0025$ & $2$ & \texttt{r1} & $26$ & $0.7890$ & $6.83\times 10^{-3}$ & $2.76\times 10^{-3}$ \\
+\texttt{Chord\_15} & $[-59/400,\,-29/200]$ & $0.0025$ & $1$ & \texttt{r1} & $26$ & $0.7877$ & $9.04\times 10^{-3}$ & $4.23\times 10^{-3}$ \\
+\texttt{Chord\_16} & $[-29/200,\,-7/50]$ & $0.0050$ & $4$ & \texttt{r1} & $26$ & $0.7875$ & $9.19\times 10^{-3}$ & $4.76\times 10^{-3}$ \\
+\texttt{Chord\_17} & $[-7/50,\,-27/200]$ & $0.0050$ & $2$ & \texttt{r1} & $26$ & $0.7866$ & $2.51\times 10^{-4}$ & $5.39\times 10^{-5}$ \\
+\texttt{Chord\_18} & $[-27/200,\,-13/100]$ & $0.0050$ & $1$ & \texttt{r1} & $26$ & $0.7849$ & $3.23\times 10^{-4}$ & $7.90\times 10^{-5}$ \\
+\texttt{Chord\_19} & $[-13/100,\,-3/25]$ & $0.0100$ & $2$ & \texttt{r1} & $26$ & $0.7829$ & $1.42\times 10^{-3}$ & $5.77\times 10^{-4}$ \\
+\texttt{Chord\_20} & $[-3/25,\,-11/100]$ & $0.0100$ & $2$ & \texttt{r1} & $22$ & $0.7776$ & $4.26\times 10^{-3}$ & $2.77\times 10^{-3}$ \\
+\texttt{Chord\_21} & $[-11/100,\,-1/10]$ & $0.0100$ & $2$ & \texttt{r0} & $22$ & $0.8465$ & $2.03\times 10^{-4}$ & $8.69\times 10^{-5}$ \\
+\texttt{Chord\_00} & $[-1/10,\,-9/100]$ & $0.0100$ & $1$ & \texttt{r0} & $22$ & $0.8410$ & $2.26\times 10^{-4}$ & $1.03\times 10^{-4}$ \\
+\texttt{Chord\_01} & $[-9/100,\,-2/25]$ & $0.0100$ & $2$ & \texttt{r0} & $18$ & $0.8325$ & $1.91\times 10^{-5}$ & $8.00\times 10^{-6}$ \\
+\texttt{Chord\_02} & $[-2/25,\,-13/200]$ & $0.0150$ & $1$ & \texttt{r0} & $22$ & $0.8312$ & $2.65\times 10^{-4}$ & $1.37\times 10^{-4}$ \\
+\texttt{Chord\_03} & $[-13/200,\,-1/20]$ & $0.0150$ & $2$ & \texttt{r0} & $20$ & $0.8161$ & $1.06\times 10^{-4}$ & $6.18\times 10^{-5}$ \\
+\texttt{Chord\_04} & $[-1/20,\,-1/40]$ & $0.0250$ & $2$ & \texttt{r0} & $22$ & $0.8153$ & $1.56\times 10^{-4}$ & $9.13\times 10^{-5}$ \\
+\texttt{Chord\_05} & $[-1/40,\,0]$ & $0.0250$ & $1$ & \texttt{r0} & $22$ & $0.8032$ & $1.75\times 10^{-3}$ & $1.42\times 10^{-3}$ \\
+\texttt{Chord\_06} & $[0,\,1/40]$ & $0.0250$ & $1$ & \texttt{r0} & $22$ & $0.8033$ & $3.14\times 10^{-5}$ & $1.64\times 10^{-5}$ \\
+\texttt{Chord\_07} & $[1/40,\,1/20]$ & $0.0250$ & $1$ & \texttt{r0} & $22$ & $0.8087$ & $1.18\times 10^{-5}$ & $5.00\times 10^{-6}$ \\
+\texttt{Chord\_08} & $[1/20,\,3/40]$ & $0.0250$ & $1$ & \texttt{r0} & $22$ & $0.8140$ & $7.60\times 10^{-6}$ & $2.60\times 10^{-6}$ \\
+\texttt{Chord\_09} & $[3/40,\,1/10]$ & $0.0250$ & $1$ & \texttt{r0} & $22$ & $0.8184$ & $3.80\times 10^{-4}$ & $1.85\times 10^{-4}$ \\
+\texttt{Chord\_10} & $[1/10,\,23/200]$ & $0.0150$ & $1$ & \texttt{r0} & $18$ & $0.8143$ & $4.54\times 10^{-3}$ & $3.78\times 10^{-3}$ \\
+\texttt{Chord\_11} & $[23/200,\,1/8]$ & $0.0100$ & $1$ & \texttt{r0} & $18$ & $0.8162$ & $1.39\times 10^{-5}$ & $5.10\times 10^{-6}$ \\
+\texttt{Chord\_12} & $[1/8,\,7/50]$ & $0.0150$ & $1$ & \texttt{r0} & $22$ & $0.8274$ & $1.86\times 10^{-5}$ & $5.40\times 10^{-6}$ \\
+\texttt{Chord\_13} & $[7/50,\,3/20]$ & $0.0100$ & $1$ & \texttt{r0} & $18$ & $0.8208$ & $2.88\times 10^{-3}$ & $1.97\times 10^{-3}$ \\
+\texttt{Chord\_22} & $[3/20,\,33/200]$ & $0.0150$ & $1$ & \texttt{r0} & $22$ & $0.8321$ & $4.80\times 10^{-3}$ & $3.02\times 10^{-3}$ \\
+\texttt{Chord\_23} & $[33/200,\,9/50]$ & $0.0150$ & $2$ & \texttt{r0} & $22$ & $0.8347$ & $2.01\times 10^{-3}$ & $1.05\times 10^{-3}$ \\
+\texttt{Chord\_24} & $[9/50,\,39/200]$ & $0.0150$ & $2$ & \texttt{r2j} & $26$ & $0.7528$ & $7.34\times 10^{-5}$ & $1.53\times 10^{-5}$ \\
+\texttt{Chord\_25} & $[39/200,\,21/100]$ & $0.0150$ & $2$ & \texttt{r2j} & $26$ & $0.7541$ & $5.99\times 10^{-3}$ & $3.04\times 10^{-3}$ \\
+\texttt{Chord\_26} & $[21/100,\,11/50]$ & $0.0100$ & $1$ & \texttt{r2j} & $26$ & $0.7600$ & $2.69\times 10^{-3}$ & $8.75\times 10^{-4}$ \\
+\texttt{Chord\_27} & $[11/50,\,23/100]$ & $0.0100$ & $2$ & \texttt{r2j} & $26$ & $0.7614$ & $9.69\times 10^{-4}$ & $2.24\times 10^{-4}$ \\
+\texttt{Chord\_28} & $[23/100,\,47/200]$ & $0.0050$ & $1$ & \texttt{r2j} & $26$ & $0.7619$ & $1.65\times 10^{-4}$ & $1.92\times 10^{-5}$ \\
+\texttt{Chord\_29} & $[47/200,\,6/25]$ & $0.0050$ & $1$ & \texttt{r2j} & $26$ & $0.7614$ & $8.78\times 10^{-4}$ & $1.60\times 10^{-4}$ \\
+\texttt{Chord\_30} & $[6/25,\,49/200]$ & $0.0050$ & $1$ & \texttt{r2j} & $26$ & $0.7628$ & $7.43\times 10^{-3}$ & $2.65\times 10^{-3}$ \\
+\texttt{Chord\_31} & $[49/200,\,1/4]$ & $0.0050$ & $2$ & \texttt{r2j} & $26$ & $0.7637$ & $5.73\times 10^{-3}$ & $1.81\times 10^{-3}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Pure-Kernel Mathematical Architecture}
+\label{sec:kernel}
+
+The Lean~4 formalization is structured around four interacting algebraic mechanisms that eliminate recurrence-level interval wrapping, keep every transcendental step purely inside Lean's kernel, and avoid any external variational oracle.
+
+\subsection{Axial \texorpdfstring{$D_4$}{D4} Four-Seam Symmetry Decomposition}
+\label{sec:d4}
+
+For any $D \in \R$, the periodic spin-1 Hamiltonian $H_L(D)$ commutes with the continuous axial subgroup $O(2) \subset SO(3)$, which contains the order-8 dihedral subgroup $D_4 = \langle R_z(\pi/2), R_x(\pi)\rangle$ together with the $\pi/4$ rotation $R_z(\pi/4)$. In \id{PurityBootstrap.\allowbreak Spin1Transfer}, axial symmetry collapses the twisted ring traces onto four seam representatives $\{I, R_z, R_x, R_4\}$ and pairs the transfer-matrix projectors $P_{B_1} \leftrightarrow P_{B_2}$ via conjugation by $R_z(\pi/4)$ and $P_{E_+} \leftrightarrow P_{E_-}$ via $R_z(\pi/2)$. Consequently, the thermal transfer operator decomposes into four orthogonal sector classes $(A_1, B, A_2, E)$ with exact spectral multiplicities $(1, 2, 1, 2)$. Within \id{D4IntervalFilter.lean}, the exact rational character transform \id{d4Weight} recovers each sector trace $M_s(n)$ directly from the four seam traces $(Z_I, Z_{R_z}, Z_{R_x}, Z_{R_4})$:
+\begin{align}
+  M_{A_1} &= \tfrac{1}{8} Z_I + \tfrac{1}{8} Z_{R_z} + \tfrac{1}{2} Z_{R_x} + \tfrac{1}{4} Z_{R_4}, &
+  M_{B}   &= \tfrac{1}{8} Z_I + \tfrac{1}{8} Z_{R_z} - \tfrac{1}{4} Z_{R_4}, \notag \\
+  M_{A_2} &= \tfrac{1}{8} Z_I + \tfrac{1}{8} Z_{R_z} - \tfrac{1}{2} Z_{R_x} + \tfrac{1}{4} Z_{R_4}, &
+  M_{E}   &= \tfrac{1}{4} Z_I - \tfrac{1}{4} Z_{R_z},
+  \label{eq:d4_weights}
+\end{align}
+satisfying $Z_I = M_{A_1} + 2 M_B + M_{A_2} + 2 M_E$ identically. Combining these four exact sector moments and their multiplicities $(1, 2, 1, 2)$ allows the degree-14 positive polynomial filters to bound all non-trivial transfer sectors simultaneously across the entire anisotropic band without requiring $SO(3)$ isotropy.
+
+\subsection{Zero-Transcendental Direct Convexity and Degree-14 Affine Filters}
+\label{sec:convex}
+
+Rather than propagating intervals in $D$ inside the Chebyshev recurrence, we evaluate thermal traces only at discrete anchor endpoints $D_0 < D_1$ under a linear chord shift $a(D) = a_0 + a_1 D$ ($D_t = (1-t) D_0 + t D_1$, $t \in [0, 1]$). For each fixed seam $g \in \{I, R_z, R_x, R_4\}$, the shifted Hamiltonian $K_n(t) \coloneqq H_n(D_t, g) + a(D_t) n I$ is affine in $t$ with derivative
+\begin{equation}
+  \partial_t K_n(t) \;=\; (D_1 - D_0)\,(V_n + a_1 n I).
+\end{equation}
+Working directly with the real-symmetric matrix $K_n(t)$ (without requiring any seam-commutation premise), Peierls--Bogoliubov convexity in \id{ConvexTLC.lean} shows that each seam trace $Z_n(t) = \Tr(e^{-b K_n(t)})$ is \emph{convex} in $t$ with exact endpoint derivative
+\begin{equation}
+  Z_n'(t) \;=\; -b (D_1 - D_0)\,\bigl(W_{V,n}(t) + a_1 n Z_n(t)\bigr),
+  \qquad W_{V,n}(t) \coloneqq \Tr\!\bigl(V_n\, e^{-b(H_n(D_t, g) + a(D_t) n I)}\bigr).
+\end{equation}
+Consequently, every seam trace $Z_n(t)$ on $[0, 1]$ admits two \emph{zero-transcendental} rational affine bounds built purely from the endpoint boxes $(Z_n, W_{V,n})$ at $t = 0$ and $t = 1$ (with the lower bound also safely clampable at $0$):
+\begin{itemize}[leftmargin=1.5em,itemsep=2pt]
+\item \emph{Chord secant upper bound:} $Z_n(t) \le (1-t)\, Z_n(0) + t\, Z_n(1)$;
+\item \emph{Supporting-tangent lower bounds:} $Z_n(t) \ge \max\{0,\, Z_n(0) + t\, Z_n'(0)\}$ (left tangent) and $Z_n(t) \ge \max\{0,\, Z_n(1) - (1-t)\, Z_n'(1)\}$ (right tangent).
+\end{itemize}
+Because all bounds are affine in $t$ (or zero), partitioning a chord $[D_0, D_1]$ into $K \in \{1, 2, 4\}$ sub-chords $t \in [t_{\mathrm{lo}}, t_{\mathrm{hi}}]$ and choosing the tighter supporting side on each sub-chord encloses every linear combination in~\eqref{eq:d4_weights} by exact rational affine functions of $t$ with \emph{zero transcendental calls and zero recurrence wrapping}.
+
+On each of the 48 sub-chords (18 chords with $K=1$, 13 with $K=2$, and \texttt{Chord\_16} with $K=4$; Figure~\ref{fig:mps}(b)), \id{D4IntervalFilter.lean} certifies degree-14 positive polynomial filters via exact rational interval arithmetic checked by \texttt{decide +kernel} at both $b_1 = 14$ and $b_2 = 22$, transfers the $b_1 = 14$ purity ceiling to $b_2 = 22$ via the exact reduced exponent $(U_{112} - 1)^{11} \le R^7$ (since $22/14 = 11/7$), and iterates the coupled $(r_s = 4, r_t = 8)$ spatial--temporal bootstrap four rounds from $L_0 = 56$ to $L_{\min} = 56 \cdot 2^4 = 896$ and $b_{\mathrm{fin}} = 22 \cdot 2^4 = 352$. Every sub-chord closes strictly below $0.01$ at round 4, with worst-case final defects $\max p_4 = 9.1824 \times 10^{-3}$ and $\max q_4 = 4.7588 \times 10^{-3}$ on \texttt{Chord\_16} (Figure~\ref{fig:band}(b)).
+
+\subsection{Canonical One-Per-Anchor Deduplication (\texorpdfstring{\id{AnchorShiftBridge}}{AnchorShiftBridge})}
+\label{sec:shift_bridge}
+
+Adjacent chords meeting at an interior anchor $D_k$ generally have slightly different optimal linear shift slopes $a_1$, so the chord shift $a_{\mathrm{chord}}(D_k) = a_0 + a_1 D_k$ differs slightly from the canonical shift $a_{\mathrm{canon}}(D_k)$ stored in \id{AnchorData.lean}. Rather than duplicating hypotheses per chord, \id{MacroBandEnclosures} exposes \emph{exactly one} pair of canonical enclosures per unique anchor ($33 \times 2 = 66$ fields total). Inside Lean's kernel, \id{HaldaneMacroBand.\allowbreak AnchorShiftBridge} rescales any canonical table from $a_{\mathrm{canon}}(D_k)$ to $a_{\mathrm{chord}}(D_k)$ by multiplying row $n$ by $\exp(x_n)$ where $x_n = b n (a_{\mathrm{canon}}(D_k) - a_{\mathrm{chord}}(D_k))$, bracketing $\exp(x_n)$ via Mathlib's \id{Real.exp\_bound} degree-5 Taylor polynomial with remainder $\le \frac{7}{4320} |x_n|^6$. Across all 32 chords and all 33 anchors, the exact maximum rescaling argument is $|x| = 539/62500 = 8.624 \times 10^{-3}$ (at $D = 3/20$ on \texttt{Chord\_22}, where $|\Delta a| = 2.8 \times 10^{-5}$), yielding a certified Taylor remainder $\le 6.67 \times 10^{-16}$ (Figure~\ref{fig:encl}(b)).
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig2_enclosures_and_verification.pdf}
+  \caption{\textbf{(a)} Quantitative verification stack separating rigorous layers (exact-integer Chebyshev/Bessel tables and Cholesky shifts, bit-exact 256-bit CPU=GPU parity at low and high $n$, 60-digit Arb containment at $n \le 6$, Lean \texttt{AnchorData} boxes, and pure-kernel \texttt{AnchorShiftBridge} Taylor-5 bounds) from independent floating-point sanity comparisons (FP64 Bloch diagonalization at $n = 10, 12$ and FP64 Lanczos spectra across all 1,452 entries: $b = 22$ worst relative difference $5.04 \times 10^{-10}$, $b = 14$ worst lower-bound underflow $7.94 \times 10^{-14}$). \textbf{(b)} Canonical anchor shift curve $a_{\mathrm{canon}}(D)$ across all 33 anchors (colored by GPU rig) and per-anchor maximum rescaling argument $|x| = 22 \cdot 14 \cdot |a_{\mathrm{chord}}(D) - a_{\mathrm{canon}}(D)|$.}
+  \label{fig:encl}
+\end{figure}
+
+\subsection{Pure-Kernel All-Even Variational MPS Certificates}
+\label{sec:mps}
+
+To establish the lower-bound half of the purity bootstrap ($E_0(L, D) \le -a(D)\, L$) without any external variational oracle, every chord carries a self-contained integer $W$-symmetric MPS certificate in \id{HaldaneMacroBand.\allowbreak MPSCerts.\allowbreak Chord\_00}--\id{Chord\_31} ($\chi \in \{18, 20, 22, 26\}$, checked by \texttt{decide +kernel}). Using exact block Cholesky factorizations and positive Perron/Gershgorin witnesses, Lean certifies a rational lower bound $\mu_0$ on the leading transfer eigenvalue (via Rayleigh quotient and residual bounds) and a strict contraction cap $q/\mu_0 < 1$ on the orthogonal complement, then certifies the shifted bond energy $B_{\mathrm{shifted}}$ at both endpoints $D_0, D_1$ and interpolates affinely via \id{rayleigh\_interp\_of\_endpoints} to produce a nonzero real Cartesian witness $\psi : \id{Spin1Cfg L} \to \R$ for every $D \in [D_0, D_1]$ and every even $L \ge 112$.
+
+To maintain rapid contraction ($q/\mu_0 \le 0.8465$) across the full $\Delta D = 0.400$ span, modules \id{MPSChordCert.lean} and \id{MPSChordCertDefl.lean} deploy three specialized certificate architectures matched to the local transfer-matrix spectrum (Figure~\ref{fig:mps}(a)):
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+\item \textbf{Core undeflated (\texttt{r0}, 17 chords on $[-0.110, +0.180]$):} Certificate \id{WSymmChordCert0} deflates only the leading eigenvector $v_0$ in the $(0, +, +)$ sector, achieving $q/\mu_0 \in [0.8031, 0.8465]$ with $\chi \in \{18, 20, 22\}$.
+\item \textbf{Negative-anisotropy wing (\texttt{r1}, 7 chords on $[-0.150, -0.110]$):} Approaching the N\'eel transition, the staggered antiferromagnetic transfer mode in sector \texttt{0pm} ($\Delta = 0, \tau_S = +1, \tau_G = -1$) becomes strongly negative; \id{WSymmChordCert1} deflates both $v_0$ and this single negative mode $v_1$, lowering $q/\mu_0$ to $[0.7775, 0.7890]$ ($\chi \in \{22, 26\}$).
+\item \textbf{Positive-anisotropy wing (\texttt{r2j}, 8 chords on $[+0.180, +0.250]$):} In the positive-anisotropy regime, a $\Sigma$-conjugate pair of negative transfer modes emerges in sector \texttt{2m} ($\Delta = \pm 2, \tau_J = -1$); \id{WSymmChordCert2J} jointly deflates $v_0$ and the pair $(v_2, \Sigma v_2)$, reducing $q/\mu_0$ to $[0.7527, 0.7637]$ ($\chi = 26$).
+\end{enumerate}
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig3_mps_deflation_and_chords.pdf}
+  \caption{\textbf{(a)} Certified transfer-matrix contraction ratio $q/\mu_0$ across all 32 pure-kernel variational MPS certificates (even $L \ge 112$), illustrating the sharp contractions enabled by \texttt{r1} N\'eel-channel rank-1 deflation on $[-0.150, -0.110]$ and \texttt{r2j} $\Sigma$-conjugate rank-2 deflation on $[+0.180, +0.250]$, with markers denoting bond dimension $\chi \in \{18, 20, 22, 26\}$. \textbf{(b)} Adaptive chord widths $\Delta D \in [0.0025, 0.0250]$ and sub-chord partitioning counts $K \in \{1, 2, 4\}$ (48 sub-chords total; \texttt{Chord\_16} requires $K = 4$).}
+  \label{fig:mps}
+\end{figure}
+
+\section{External 128-Bit Integer GPU Engine and Verification}
+\label{sec:gpu}
+
+\subsection{Exact Integer Chebyshev Recurrence and Cauchy--Schwarz Enclosures}
+\label{sec:cheb}
+
+Each anchor $D = p_D / S_H$ (with even denominator $S_H = 200$ on 32 anchors and $S_H = 400$ on $D = -59/400$) uses an added per-site shift $E_{\mathrm{shift}} = E_{\mathrm{num}}/S_H$ such that $-n E_{\mathrm{shift}}$ is a certified lower bound on the ring ground-state energy ($H_n(D, g) + E_{\mathrm{shift}} n I \succeq 0$), proved via exact \texttt{int64} Cholesky--Gershgorin endpoint-half tiling on open chains of lengths $L = 4$ ($n \le 6$) and $L = 7$ ($n \ge 7$; \id{data/\allowbreak certified\_\allowbreak open\_\allowbreak cholesky\_\allowbreak shifts.json}, 34 anchors). Setting $H_{\mathrm{int}} = S_H(H_n(D, g) + E_{\mathrm{shift}} n I)$ with integer half-width $W \in [6, 18]$ satisfying $(E_{\max} + E_{\mathrm{shift}}) n \le 2W$ guarantees that the rescaled operator $C = I - H_{\mathrm{int}}/(S_H W)$ has spectrum contained in $[-1, 1]$.
+
+Both the 128-bit integer CUDA engine (\id{scripts/\allowbreak chebyshev\_\allowbreak enclose\_\allowbreak c2\_\allowbreak cuda.cu}) and its bit-identical C++ CPU reference (\id{scripts/\allowbreak chebyshev\_\allowbreak enclose\_\allowbreak c2\_\allowbreak cpu.cpp}) propagate the Chebyshev recurrence $T_{k+1}(C) = 2 C T_k(C) - T_{k-1}(C)$ for $k \le K \in [92, 228]$ in fixed-point signed 128-bit arithmetic ($Q = 2^{88}$) using exact flooring division \id{floor\_\allowbreak div} and 64-bit Bessel-weighted accumulation \id{mul\_\allowbreak shr64} (real $\Z$ for $I, R_z, R_x$; Gaussian integers $\Z[i]$ for $R_4$). Because $V_n = \sum_j (S_j^z)^2$ is diagonal in both the $S^z$ basis ($I, R_z, R_4$) and the Cartesian $D_2$-parity basis ($R_x$) and is strictly constant on every translation, reflection, and spin-flip symmetry orbit, a \emph{single} Chebyshev pass per orbit representative accumulates four exact 256-bit squared-norm totals $(W_1, WV_1, W_2, WV_2)$ covering both $b_1 = 14$ and $b_2 = 22$ and both $Z_n$ and $W_{V,n}$. Both executables enforce strict 64-bit integer CLI parsing, the Chebyshev spectral-envelope inequality, divisor overflow guards ($S_H W < 2^{32}$), strict coefficient-table validation, and post-pass orbit-multiplicity conservation ($\sum \mathrm{mult} = 3^n$ and $\sum \mathrm{mult}\cdot v = 2n\cdot 3^{n-1}$). The CPU engine additionally asserts \texttt{INT32\_\allowbreak MAX/2} bounds on \id{base\_\allowbreak shift} and explicit per-orbit $V_n$ constancy during block construction; the CUDA executable's generic CLI narrows \id{base\_\allowbreak shift} to \texttt{int32\_t} without an explicit check, though across all 1,452 frozen production inputs the conservative diagonal magnitude bound is at most $7{,}892 \ll 2^{31}$.
+
+From the raw 256-bit integers $(W_1, WV_1, W_2, WV_2)$, pure-stdlib rational arithmetic (\id{scripts/\allowbreak 24\_\allowbreak emit\_\allowbreak macro\_\allowbreak band\_\allowbreak lean.py}) computes fail-closed Cauchy--Schwarz enclosures using exact integer square roots (\id{math.isqrt}) and 60-term range-reduced rational brackets on $\exp(b n (E_{\mathrm{shift}} - a_{\mathrm{canon}}))$. Across all 1,452 records, raw Cauchy--Schwarz half-widths stay within $1.55\times 10^{-11}$ ($Z, b=14$), $2.17\times 10^{-10}$ ($V, b=14$), $3.84\times 10^{-10}$ ($Z, b=22$), and $5.37\times 10^{-9}$ ($V, b=22$). Quantizing outward onto a $10^{-9}$ rational grid for \id{AnchorData.lean} (2,904 cells) yields exact post-quantization maxima of $1.00\times 10^{-9}$ for $Z$ and $6.00\times 10^{-9}$ for $V$.
+
+\subsection{Rigorous Verification vs.\ Floating-Point Sanity Comparisons}
+\label{sec:verify}
+
+To separate mathematical guarantees from diagnostic checks cleanly (Figure~\ref{fig:encl}(a)), we partition our external verification suite into two explicit tiers:
+
+\paragraph{Rigorous verification layers (exact integer and arbitrary-precision ball arithmetic).}
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt]
+\item \emph{Exact-integer Chebyshev/Bessel tables and Cholesky shifts:} All 13/13 Chebyshev coefficient tables ($b \in \{14, 22\}$) and Bessel truncation tails are re-verified in exact arbitrary-precision Python integer arithmetic (192-bit internal scaling, 128-bit output scale) inside \id{scripts/\allowbreak verify\_\allowbreak c2\_\allowbreak macro\_\allowbreak all.py}, alongside 34-anchor exact \texttt{int64} Cholesky open-chain shifts.
+\item \emph{60-digit Arb ball containment ($n \le 6$) and negative CLI tests:} Across $D \in \{-2/25, +1/8\}$, $n \in \{4, 5, 6\}$, all 4 seams, and both compressed and uncompressed modes (48 distinct runs, 192 scalar trace checks), every 128-bit enclosure strictly contains independent 60-decimal-digit Arb matrix-exponential evaluations (\id{data/\allowbreak preflight\_\allowbreak c2\_\allowbreak arb\_\allowbreak report.json}; upward-rounded worst Arb-verified radii $r_{Z,22} \le 8.08\times 10^{-11}$, $r_{V,22} \le 4.85\times 10^{-10}$), accompanied by 11/11 negative CLI rejection tests.
+\item \emph{Bit-exact 256-bit CPU=GPU parity ($n = 4\dots 8$ and $n = 11, 12$) and multi-GPU hardware gating:} All 120/120 low-$n$ parity records ($n = 4\dots 8$, 40 per production rig, 480 exact integers) match the CPU reference bit-for-bit. During the negative-wing deployment, our pre-flight cross-device hardware gate detected a reproducible GPU-2 disagreement on cloud instance \texttt{63717382} (\texttt{machine\_id = 136815}); that node was immediately aborted and blacklisted (contributing $0$ production anchors, $1.29\text{ USD}$), and the replacement instance \texttt{63720911} passed a 4-GPU bit-exact cross-device gate at $n = 12$ ($D = -3/20$, seam $I$). To extend bit-exact CPU parity directly to high $n$ across the earlier rigs, the standalone script \id{packaging/\allowbreak verify\_\allowbreak high\_\allowbreak n\_\allowbreak cpu\_\allowbreak gpu\_\allowbreak parity.py} replays 30 high-$n$ production GPU entries directly on local CPU ($1{,}645\text{ s}$ on 20 threads): one seam per anchor across all 15/15 core-rig anchors (5~$I$, 4~$R_z$, 3~$R_4$, 3~$R_x$) and all 10/10 positive-wing anchors (3~$I$, 3~$R_z$, 2~$R_4$, 2~$R_x$) at $n = 11$---covering all four $D_4$ seams across each rig's sample---plus 5 $n = 12$ spot checks spanning all three rigs, $D = 0$, and both endpoints $D = -3/20$ (matching the 4-GPU gate bit-for-bit) and $D = +1/4$, verifying 120/120 exact 256-bit integer matches with zero mismatches (\id{packaging/\allowbreak high\_\allowbreak n\_\allowbreak cpu\_\allowbreak gpu\_\allowbreak parity\_\allowbreak receipt.json}).
+\end{enumerate}
+
+\paragraph{Independent floating-point sanity comparisons (non-rigorous cross-checks).}
+\begin{enumerate}[leftmargin=1.5em,itemsep=2pt,resume]
+\item \emph{Zero-shared-code FP64 Bloch diagonalization ($n = 10, 12$):} Across five independent receipts spanning all three production rigs and both endpoints $D = -3/20$ and $D = +1/4$, 56 distinct $(D, n, \text{seam}, b)$ evaluations (112 scalar $Z$ and $W_V$ checks) agree with the GPU enclosure midpoints to worst relative difference $5.83\times 10^{-12}$.
+\item \emph{Full-dataset FP64 Lanczos comparison ($1{,}452/1{,}452$ entries):} Independent sparse-Lanczos low-lying spectra match all 1,452 GPU entries at $b = 22$ to worst relative difference $5.04\times 10^{-10}$ ($Z$) and $1.98\times 10^{-10}$ ($W_V$), and at $b = 14$ stay consistent with truncated-spectrum lower bounds (maximum underflow $0$ for $Z$, $7.94\times 10^{-14}$ for $W_V$). Because these Bloch and Lanczos runs use binary64 floating-point arithmetic, we explicitly classify them as independent sanity comparisons rather than formal containments.
+\end{enumerate}
+
+\subsection{Compute Footprint and Reproducibility}
+\label{sec:compute}
+
+Figure~\ref{fig:scale}(a) shows the per-seam 128-bit CUDA wall-clock scaling across $n = 4\dots 14$ ($\dim = 3^n$ up to $4{,}782{,}969$) on $4\times$~RTX~5090 nodes. Total kernel compute across all 1,452 records is $82{,}652\text{ s}$ ($22.96\text{ rig-hr}$), of which $n = 14$ accounts for $88.6\%$ ($73{,}238\text{ s}$, mean $554.8\text{ s}$). Seam $R_x$ dominates at $n = 14$ (mean $1{,}419\text{ s}$, $56.6\%$ of the entire budget) because the Cartesian basis decomposes into only four $D_2$-parity blocks ($\approx 1.20\times 10^6$ states each) with $1.5\times$ as many off-diagonal transitions per bond (12 Cartesian versus 8 $S^z$ directed transitions across the nine local basis pairs), while complex $\Z[i]$ arithmetic makes $R_4$ ($409\text{ s}$) roughly $2.1\times$ slower than $I$ and $R_z$ ($196\text{ s}$). Total cloud spend across four destroyed instances was $62.995\text{ USD}$ estimated ($\approx 53.30\text{ USD}$ active compute across the three production rigs, $1.29\text{ USD}$ on aborted instance \texttt{63717382}, and $\approx 8.40\text{ USD}$ estimated post-completion idle during a 3-hour local controller outage; \id{results/\allowbreak vast\_\allowbreak billing\_\allowbreak receipt.json}).
+
+On the formal side (Figure~\ref{fig:scale}(b)), the repository comprises 114 Lean~4.36.0 files totaling 82,360 lines (32 \id{MPSCerts} files: 33,864 lines; 36 vendored \id{PurityBootstrap} files: 28,393 lines; 12 core and root \id{HaldaneMacroBand} files: 14,463 lines; 32 \id{Chords} files: 5,562 lines; 2 audit scripts: 78 lines). Standalone \texttt{leanchecker {-}{-}fresh} on \id{HaldaneMacroBand} exited~0 in $9{,}238\text{ s}$ ($2.57\text{ h}$, cryptographically bound to live \texttt{.olean} SHA-256 digests in \id{results/\allowbreak leanchecker\_\allowbreak fresh\_\allowbreak receipt.json}). The read-only pure-stdlib gate \texttt{./verify\_all.sh} replays all seven verification gates---escape-hatch scan, zero-path-leak byte scan across the non-\texttt{.lake}/non-audit workspace, 179-file SHA-256 provenance check, raw/merged enclosure and Chebyshev-table verification, external receipt and billing checks, bit-exact regeneration of all 32 MPS and filter Lean files, and Lean kernel replay---with zero disk writes.
+
+\begin{figure}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/fig4_gpu_scaling_and_lean_footprint.pdf}
+  \caption{\textbf{(a)} Per-seam 128-bit integer CUDA wall-clock scaling across $n = 4\dots 14$ on $4\times$~RTX~5090 (solid/dashed lines: mean over 33 anchors; shaded bands: min--max range), highlighting the Cartesian $D_2$-parity cost of seam $R_x$ ($56.6\%$ of the 22.96 rig-hour kernel budget). \textbf{(b)} Modular Lean~4.36.0 file and line breakdown across all 114 verified source files (82,360 lines; \texttt{leanchecker {-}{-}fresh} exit~0 in 9,238~s).}
+  \label{fig:scale}
+\end{figure}
+
+\section{Comparison with Prior Work and Limitations}
+\label{sec:discussion}
+
+Table~\ref{tab:comparison} situates \id{HaldaneMacroBand} alongside recent rigorous Haldane-gap and purity-bootstrap proofs. Our contribution is complementary to infinite-volume uniqueness theorems~\cite{tasaki2026}, higher-dimensional tensor-network extensions~\cite{grover2026}, and sharper single-point $D = 0$ gap bounds~\cite{lu2026}: by combining zero-transcendental convexity, axial $D_4$ filters, canonical anchor deduplication, and deflated pure-kernel MPS certificates, we establish the first machine-checked macroscopic continuous anisotropy band inside the Haldane phase.
+
+\begin{table}[t]
+\centering
+\caption{Comparison with recent rigorous Haldane-gap and purity-bootstrap results.}
+\label{tab:comparison}
+\footnotesize
+\setlength{\tabcolsep}{4.0pt}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Work & Spin-1 / Lattice Scope & Certified Guarantee & Variational Witness & Formal Kernel \\
+\midrule
+OpenAI~\cite{openai2026haldane} & Spin-1 chain, $D = 0$ & Periodic gap (single point) & External / analytic & Analytic + numerical \\
+Tasaki~\cite{tasaki2026} & Spin-1 chain, $|D| \le 5\times 10^{-9}$\,\textsuperscript{a} & Inf.-vol.\ uniqueness, local \& even $N \ge 960$ gap & Analytic + numerical & Analytic + numerical \\
+Grover~\cite{grover2026} & 2D spin-$1/2$ bilayer \& spin-1 TN & Higher-$d$, twists, fermions, TN & External / TN & Analytic + numerical \\
+Lu~\cite{lu2026} & Spin-1 $D = 0$ (+ Ising seed) & $\Delta_L > 0.072901771$ (even $L \ge 36$) & Certified TN / kernel\,\textsuperscript{b} & Lean~4 (from seeds)\,\textsuperscript{b} \\
+Richards-Smith~\cite{richards2026d025} & $|D/J - 1/4| \le 10^{-6}$ & Even $L \ge 1792$ local band & External hypothesis & Lean~4 (0 custom ax.) \\
+\textbf{This work} & \textbf{$D \in [-3/20, +1/4]$ ($\Delta D = 0.400$)} & \textbf{Even $L \ge 896$, $\gamma_L > 0.00851$} & \textbf{Pure-kernel MPS} & \textbf{Lean~4.36.0 (\texttt{leanchecker})} \\
+\bottomrule
+\end{tabular}}
+\\[3pt]
+\parbox{\textwidth}{\scriptsize
+\textsuperscript{a}\,For comparison of periodic anisotropy widths, $\Delta D = 0.400$ is $4\times 10^7\times$ wider than the $10^{-8}$ interval $|D| \le 5\times 10^{-9}$; Tasaki~\cite{tasaki2026} proves translation-invariant infinite-volume ground-state uniqueness, a local gap, and a uniform even-periodic gap $\ge \log(10)/392$ for even site count $N \ge 960$ (matching our site-count convention $L \ge 896$, with Tasaki's half-chain index $L_{\mathrm{T}} = N/2 \ge 480$; his separate $L_{\mathrm{T}} \ge 960$ threshold concerns the odd open field chain $N \ge 1921$, \S A.3), whereas Theorem~\ref{thm:main} certifies a uniform finite-volume periodic gap on even $L \ge 896$.
+\textsuperscript{b}\,In addition to Lean~4 deductions from certified seeds, Lu~\cite{lu2026} kernel-checks the $n = 4$ spin-1 trace totals and 72- and 120-site integer trial contractions (\S SIV) and a small-ring mixed-field Ising seed (\S SIII.C).}
+\end{table}
+
+Four natural limitations frame future work: (i) Theorem~\ref{thm:main} covers even periodic rings $L \ge 896$ and does not construct an infinite-volume GNS ground state or cover odd/$L < 896$ rings; (ii) the 66 finite-size trace enclosures in \id{MacroBandEnclosures} remain an explicit typed external hypothesis verified outside Lean's kernel; (iii) the uniform certified gap $\gamma_L > 0.00851$ is conservative relative to the physical $D = 0$ gap $\Delta \approx 0.4105$ and could be sharpened via stronger temporal transport or lower $L_{\min}$; and (iv) pushing closer to the critical endpoints $D_{c1} \approx -0.315$ and $D_{c2} \approx +0.96845$ will require larger ring sizes ($n > 14$) or higher-order curvature control as the correlation length diverges.
+
+\section*{Data and Code Availability}
+
+The screened release archive---comprising the Lean~4.36.0 proof sources (\id{HaldaneMacroBand}, 114 files, omitting local \texttt{.lake/} build outputs and internal logs), the 128-bit integer C++/CUDA Chebyshev engines, the 1,452 raw SHA-256-verified GPU enclosure records, the 32-chord filter and pure-kernel MPS certificates, the 60-digit Arb, Bloch, Lanczos, and high-$n$ CPU=GPU parity receipts (\id{packaging/\allowbreak verify\_\allowbreak high\_\allowbreak n\_\allowbreak cpu\_\allowbreak gpu\_\allowbreak parity.py}), and the standalone read-only 7-gate audit script (\id{verify\_all.sh})---is archived at \href{https://doi.org/10.5281/zenodo.24784704}{\texttt{10.5281/zenodo.24784704}}.
+
+\section*{Acknowledgments}
+
+Generative AI tools assisted with developing the Lean formalization, reviewing the implementation, and drafting and revising the manuscript. All mathematical theorems and numerical checks rest strictly on reproducible mechanical verification (\texttt{leanchecker {-}{-}fresh}, standalone pure-stdlib rational replay, 60-digit Arb containment, bit-exact CPU/GPU parity, and independent floating-point cross-checks).
+
+{\small
+\begin{thebibliography}{10}
+\setlength{\itemsep}{1.2pt}
+
+\bibitem{haldane1983a}
+F.~D.~M.~Haldane,
+\emph{Continuum dynamics of the 1-D Heisenberg antiferromagnet: Identification with the $O(3)$ nonlinear sigma model},
+Phys.\ Lett.\ A \textbf{93} (1983), 464--468.
+
+\bibitem{haldane1983b}
+F.~D.~M.~Haldane,
+\emph{Nonlinear field theory of large-spin Heisenberg antiferromagnets: Semiclassically quantized solitons of the one-dimensional easy-axis N\'eel state},
+Phys.\ Rev.\ Lett.\ \textbf{50} (1983), 1153--1156.
+
+\bibitem{chen2003}
+W.~Chen, K.~Hida, and B.~C.~Sanctuary,
+\emph{Ground-state phase diagram of $S = 1$ XXZ chains with uniaxial single-ion-type anisotropy},
+Phys.\ Rev.\ B \textbf{67} (2003), 104401.
+
+\bibitem{ueda2008}
+H.~Ueda, H.~Nakano, and K.~Kusakabe,
+\emph{Finite-size scaling of string order parameters characterizing the Haldane phase},
+Phys.\ Rev.\ B \textbf{78} (2008), 224402,
+\texttt{arXiv:0811.1616}.
+
+\bibitem{hu2011}
+S.~Hu, B.~Normand, X.~Wang, and L.~Yu,
+\emph{Accurate determination of the Gaussian transition in spin-1 chains with single-ion anisotropy},
+Phys.\ Rev.\ B \textbf{84} (2011), 220402(R).
+
+\bibitem{openai2026haldane}
+OpenAI,
+\emph{The periodic spin-one Haldane gap},
+preprint, September~24, 2026,
+\url{https://github.com/openai/math}.
+
+\bibitem{tasaki2026}
+H.~Tasaki,
+\emph{On the uniqueness of translation-invariant ground states of the $S=1$ Heisenberg and $J$--$D$ antiferromagnetic chains},
+\texttt{arXiv:2610.34330v2}, 2026.
+
+\bibitem{grover2026}
+T.~Grover,
+\emph{Extensions of the Haldane gap proof: higher dimensions, near degeneracy, fermions and tensor-network states},
+\texttt{arXiv:2611.07400}, 2026.
+
+\bibitem{lu2026}
+S.~Lu,
+\emph{Bridging Gaps with Tensor Networks: From the Haldane Gap and Beyond},
+\texttt{arXiv:2611.11049}, 2026.
+
+\bibitem{richards2026d025}
+D.~Richards-Smith,
+\emph{A uniform Haldane gap bound for the spin-1 Heisenberg chain with single-ion anisotropy near $D/J=1/4$},
+\texttt{arXiv:2611.39275}, 2026.
+
+\end{thebibliography}
+}
+
+\end{document}

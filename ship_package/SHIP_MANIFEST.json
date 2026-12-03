@@ -1,0 +1,68 @@
+{
+  "abstract_chars": 1805,
+  "affiliation": "RS9 Systems (rs9.com.au)",
+  "arxiv_archive": "arxiv-submission.tar.gz",
+  "arxiv_archive_format": "posix-ustar-deterministic-gzip",
+  "author": "Dale Richards-Smith",
+  "contact": "lab@rs9.com.au",
+  "cross_list": [
+    "cond-mat.str-el"
+  ],
+  "date": "2026-12-03",
+  "doi": "10.5281/zenodo.24784704",
+  "files": {
+    "README_PUBLIC.md": {
+      "bytes": 7437,
+      "sha256": "3a1b25a1da392001513fc5e2303342b32e95bd6547ef07306998c89db43c96bd"
+    },
+    "arxiv-submission.tar.gz": {
+      "bytes": 219307,
+      "sha256": "67ba6afc49759c9b5ebca3a8b4665ce9ea12ff13e8fe46727efd70736d4d4c71"
+    },
+    "figures/fig1_macro_band_and_defects.pdf": {
+      "bytes": 52304,
+      "sha256": "4508a0a564e8dc9202154c79a64d06e54c2d46747327175b19ee88e21b9a30f3"
+    },
+    "figures/fig1_macro_band_and_defects.png": {
+      "bytes": 397149,
+      "sha256": "8bfcfb92a3083023303b940b1bc81ad65383e915148b5773407e3317f4ede8dc"
+    },
+    "figures/fig2_enclosures_and_verification.pdf": {
+      "bytes": 57397,
+      "sha256": "ad7ffaecc3497f8a8b69ba3571c0e8b4b87adabe07d66fe8443d05ed8f0633d9"
+    },
+    "figures/fig2_enclosures_and_verification.png": {
+      "bytes": 471312,
+      "sha256": "f6bede5cf782ea3865ef9c4d8f642495f4d16fb3b6be6df94abfec823460fb89"
+    },
+    "figures/fig3_mps_deflation_and_chords.pdf": {
+      "bytes": 49527,
+      "sha256": "e878847ad42079895fde8ac49f8738a9df09d8d1ffb5544611867928205dc689"
+    },
+    "figures/fig3_mps_deflation_and_chords.png": {
+      "bytes": 291272,
+      "sha256": "b72fb04539be16b7f34d57346045a7163737c3aa9382a038af1b90f112235be9"
+    },
+    "figures/fig4_gpu_scaling_and_lean_footprint.pdf": {
+      "bytes": 61605,
+      "sha256": "c406751cd4540efdec6272e75326996b56c98cdcae14010ae697c360145834ce"
+    },
+    "figures/fig4_gpu_scaling_and_lean_footprint.png": {
+      "bytes": 471825,
+      "sha256": "644d3ad295e6c9afb528b2149c99e0796a69a5a2add95fbc8f2849b8aff10fda"
+    },
+    "manuscript.pdf": {
+      "bytes": 369009,
+      "sha256": "fdee3c3fa7a02ca32c2c8db59a9d9b20e390057467a3cb56b093d1fb2bc9ed8c"
+    },
+    "manuscript.tex": {
+      "bytes": 47189,
+      "sha256": "7e62c87747bff7a8d20b359461b3b5e8fc0381b85cfc45d64f0bcdaa926a84b0"
+    }
+  },
+  "manuscript_pages": 10,
+  "release_status": "final_doi_stamped",
+  "schema": "rs9.ship_manifest.v1",
+  "subject": "math-ph",
+  "title": "Lean 4 Certification of a Macroscopic Uniform Finite-Volume Haldane Spectral-Gap Band"
+}

@@ -1,0 +1,49 @@
+[START wing=pos] target_anchors=10 budget_cap=$16.00 bal=$119.96
+[RENT] Creating 4x RTX 5090 offer=50377968 dph=$1.8745/hr loc=California, US image=nvidia/cuda:12.8.1-devel-ubuntu22.04
+[CREATED] inst_id=63717354
+  [WAIT] inst=63717354 status=None host=ssh4.vast.ai:32788 (1s)
+  [WAIT] inst=63717354 status=None host=ssh4.vast.ai:32788 (10s)
+  [WAIT] inst=63717354 status=None host=ssh4.vast.ai:32788 (19s)
+  [WAIT] inst=63717354 status=loading host=ssh4.vast.ai:32788 (28s)
+  [WAIT] inst=63717354 status=loading host=ssh4.vast.ai:32788 (37s)
+  [WAIT] inst=63717354 status=loading host=ssh4.vast.ai:32788 (46s)
+  [WAIT] inst=63717354 status=loading host=ssh4.vast.ai:32788 (55s)
+  [WAIT] inst=63717354 status=loading host=ssh4.vast.ai:32788 (64s)
+  [WAIT] inst=63717354 status=loading host=ssh4.vast.ai:32788 (73s)
+  [WAIT] inst=63717354 status=loading host=ssh4.vast.ai:32788 (82s)
+  [WAIT] inst=63717354 status=loading host=ssh4.vast.ai:32788 (91s)
+  [WAIT] inst=63717354 status=loading host=ssh4.vast.ai:32788 (100s)
+  [WAIT] inst=63717354 status=loading host=ssh4.vast.ai:32788 (109s)
+  [WAIT] inst=63717354 status=loading host=ssh4.vast.ai:32788 (118s)
+  [WAIT] inst=63717354 status=loading host=ssh4.vast.ai:32788 (128s)
+  [WAIT] inst=63717354 status=loading host=ssh4.vast.ai:32788 (137s)
+  [WAIT] inst=63717354 status=loading host=ssh4.vast.ai:32788 (146s)
+  [WAIT] inst=63717354 status=loading host=ssh4.vast.ai:32788 (155s)
+  [WAIT] inst=63717354 status=loading host=ssh4.vast.ai:32788 (164s)
+  [WAIT] inst=63717354 status=loading host=ssh4.vast.ai:32788 (172s)
+  [WAIT] inst=63717354 status=loading host=ssh4.vast.ai:32788 (181s)
+  [WAIT] inst=63717354 status=loading host=ssh4.vast.ai:32788 (190s)
+  [WAIT] inst=63717354 status=loading host=ssh4.vast.ai:32788 (199s)
+  [WAIT] inst=63717354 status=loading host=ssh4.vast.ai:32788 (208s)
+  [WAIT] inst=63717354 status=loading host=ssh4.vast.ai:32788 (217s)
+  [WAIT] inst=63717354 status=loading host=ssh4.vast.ai:32788 (226s)
+  [WAIT] inst=63717354 status=loading host=ssh4.vast.ai:32788 (235s)
+  [WAIT] inst=63717354 status=loading host=ssh4.vast.ai:32788 (244s)
+  [WAIT] inst=63717354 status=loading host=ssh4.vast.ai:32788 (253s)
+  [WAIT] inst=63717354 status=loading host=ssh4.vast.ai:32788 (262s)
+  [WAIT] inst=63717354 status=loading host=ssh4.vast.ai:32788 (271s)
+  [WAIT] inst=63717354 status=loading host=ssh4.vast.ai:32788 (280s)
+  [WAIT] inst=63717354 status=loading host=ssh4.vast.ai:32788 (289s)
+  [WAIT] inst=63717354 status=loading host=ssh4.vast.ai:32788 (298s)
+  [WAIT] inst=63717354 status=loading host=ssh4.vast.ai:32788 (307s)
+  [WAIT] inst=63717354 status=loading host=ssh4.vast.ai:32788 (316s)
+  [WAIT] inst=63717354 status=loading host=ssh4.vast.ai:32788 (325s)
+  [WAIT] inst=63717354 status=loading host=ssh4.vast.ai:32788 (333s)
+  [WAIT] inst=63717354 status=loading host=ssh4.vast.ai:32788 (343s)
+[SSH READY] ssh4.vast.ai:32788 in 354.9s
+Warning: Permanently added '[ssh4.vast.ai]:32788' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!
+Warning: Permanently added '[ssh4.vast.ai]:32788' (ED25519) to the list of known hosts.
+Welcome to vast.ai. If authentication fails, try again after a few seconds, and double check your ssh key.
+Have fun!

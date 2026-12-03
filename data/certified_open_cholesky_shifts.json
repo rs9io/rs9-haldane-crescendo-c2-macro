@@ -1,0 +1,1028 @@
+{
+  "S_H": 200,
+  "method": "exact_int64_cholesky_gershgorin_endpoint_half_tiling",
+  "anchors": {
+    "-30": {
+      "L4": {
+        "L": 4,
+        "m_bonds": 3,
+        "p_D": -30,
+        "S_H": 200,
+        "D": -0.15,
+        "E_num": 331,
+        "E_shift": 1.655,
+        "e_open_per_bond": -1.6511792065355417,
+        "margin_per_site": 0.003820793464458294,
+        "worst_gershgorin_ratio": 0.0001406048986609676,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 1200
+      },
+      "L7": {
+        "L": 7,
+        "m_bonds": 6,
+        "p_D": -30,
+        "S_H": 200,
+        "D": -0.15,
+        "E_num": 310,
+        "E_shift": 1.55,
+        "e_open_per_bond": -1.5465024697667826,
+        "margin_per_site": 0.0034975302332174163,
+        "worst_gershgorin_ratio": 0.0029646939674421446,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 2400
+      }
+    },
+    "-29": {
+      "L4": {
+        "L": 4,
+        "m_bonds": 3,
+        "p_D": -29,
+        "S_H": 200,
+        "D": -0.145,
+        "E_num": 331,
+        "E_shift": 1.655,
+        "e_open_per_bond": -1.6476768286493995,
+        "margin_per_site": 0.007323171350600566,
+        "worst_gershgorin_ratio": 0.00015130999418033753,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 1200
+      },
+      "L7": {
+        "L": 7,
+        "m_bonds": 6,
+        "p_D": -29,
+        "S_H": 200,
+        "D": -0.145,
+        "E_num": 309,
+        "E_shift": 1.545,
+        "e_open_per_bond": -1.542819731535532,
+        "margin_per_site": 0.0021802684644678383,
+        "worst_gershgorin_ratio": 0.0031763002079969738,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 2400
+      }
+    },
+    "-28": {
+      "L4": {
+        "L": 4,
+        "m_bonds": 3,
+        "p_D": -28,
+        "S_H": 200,
+        "D": -0.14,
+        "E_num": 330,
+        "E_shift": 1.65,
+        "e_open_per_bond": -1.6441800602192693,
+        "margin_per_site": 0.0058199397807305875,
+        "worst_gershgorin_ratio": 0.0001279575890293927,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 1200
+      },
+      "L7": {
+        "L": 7,
+        "m_bonds": 6,
+        "p_D": -28,
+        "S_H": 200,
+        "D": -0.14,
+        "E_num": 309,
+        "E_shift": 1.545,
+        "e_open_per_bond": -1.5391438979467873,
+        "margin_per_site": 0.005856102053212631,
+        "worst_gershgorin_ratio": 0.0029635219880219665,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 2400
+      }
+    },
+    "-26": {
+      "L4": {
+        "L": 4,
+        "m_bonds": 3,
+        "p_D": -26,
+        "S_H": 200,
+        "D": -0.13,
+        "E_num": 328,
+        "E_shift": 1.64,
+        "e_open_per_bond": -1.6372033904844976,
+        "margin_per_site": 0.002796609515502313,
+        "worst_gershgorin_ratio": 0.00012531021184258861,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 1200
+      },
+      "L7": {
+        "L": 7,
+        "m_bonds": 6,
+        "p_D": -26,
+        "S_H": 200,
+        "D": -0.13,
+        "E_num": 307,
+        "E_shift": 1.535,
+        "e_open_per_bond": -1.5318130228759366,
+        "margin_per_site": 0.0031869771240633504,
+        "worst_gershgorin_ratio": 0.0029392162741714856,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 2400
+      }
+    },
+    "-24": {
+      "L4": {
+        "L": 4,
+        "m_bonds": 3,
+        "p_D": -24,
+        "S_H": 200,
+        "D": -0.12,
+        "E_num": 327,
+        "E_shift": 1.635,
+        "e_open_per_bond": -1.6302492735310112,
+        "margin_per_site": 0.004750726468988775,
+        "worst_gershgorin_ratio": 0.00015306167824746808,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 1200
+      },
+      "L7": {
+        "L": 7,
+        "m_bonds": 6,
+        "p_D": -24,
+        "S_H": 200,
+        "D": -0.12,
+        "E_num": 306,
+        "E_shift": 1.53,
+        "e_open_per_bond": -1.524509995721687,
+        "margin_per_site": 0.005490004278313032,
+        "worst_gershgorin_ratio": 0.0028121858958911616,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 2400
+      }
+    },
+    "-22": {
+      "L4": {
+        "L": 4,
+        "m_bonds": 3,
+        "p_D": -22,
+        "S_H": 200,
+        "D": -0.11,
+        "E_num": 326,
+        "E_shift": 1.63,
+        "e_open_per_bond": -1.6233177834379362,
+        "margin_per_site": 0.006682216562063692,
+        "worst_gershgorin_ratio": 0.0001324435361311771,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 1200
+      },
+      "L7": {
+        "L": 7,
+        "m_bonds": 6,
+        "p_D": -22,
+        "S_H": 200,
+        "D": -0.11,
+        "E_num": 304,
+        "E_shift": 1.52,
+        "e_open_per_bond": -1.5172349591744954,
+        "margin_per_site": 0.002765040825504661,
+        "worst_gershgorin_ratio": 0.002904484590544598,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 2400
+      }
+    },
+    "-20": {
+      "L4": {
+        "L": 4,
+        "m_bonds": 3,
+        "p_D": -20,
+        "S_H": 200,
+        "D": -0.1,
+        "E_num": 324,
+        "E_shift": 1.62,
+        "e_open_per_bond": -1.616408992141502,
+        "margin_per_site": 0.0035910078584981964,
+        "worst_gershgorin_ratio": 0.00012979495841136668,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 1200
+      },
+      "L7": {
+        "L": 7,
+        "m_bonds": 6,
+        "p_D": -20,
+        "S_H": 200,
+        "D": -0.1,
+        "E_num": 303,
+        "E_shift": 1.515,
+        "e_open_per_bond": -1.5099880472156963,
+        "margin_per_site": 0.005011952784303553,
+        "worst_gershgorin_ratio": 0.003012135783137637,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 2400
+      }
+    },
+    "-18": {
+      "L4": {
+        "L": 4,
+        "m_bonds": 3,
+        "p_D": -18,
+        "S_H": 200,
+        "D": -0.09,
+        "E_num": 323,
+        "E_shift": 1.615,
+        "e_open_per_bond": -1.6095229694143935,
+        "margin_per_site": 0.005477030585606446,
+        "worst_gershgorin_ratio": 0.00012802124365407508,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 1200
+      },
+      "L7": {
+        "L": 7,
+        "m_bonds": 6,
+        "p_D": -18,
+        "S_H": 200,
+        "D": -0.09,
+        "E_num": 301,
+        "E_shift": 1.505,
+        "e_open_per_bond": -1.5027693849038775,
+        "margin_per_site": 0.0022306150961224347,
+        "worst_gershgorin_ratio": 0.0030196934085324756,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 2400
+      }
+    },
+    "-16": {
+      "L4": {
+        "L": 4,
+        "m_bonds": 3,
+        "p_D": -16,
+        "S_H": 200,
+        "D": -0.08,
+        "E_num": 322,
+        "E_shift": 1.61,
+        "e_open_per_bond": -1.6026597828466735,
+        "margin_per_site": 0.007340217153326556,
+        "worst_gershgorin_ratio": 0.00012688001243077451,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 1200
+      },
+      "L7": {
+        "L": 7,
+        "m_bonds": 6,
+        "p_D": -16,
+        "S_H": 200,
+        "D": -0.08,
+        "E_num": 300,
+        "E_shift": 1.5,
+        "e_open_per_bond": -1.4955790881809685,
+        "margin_per_site": 0.004420911819031481,
+        "worst_gershgorin_ratio": 0.0028816170342906844,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 2400
+      }
+    },
+    "-13": {
+      "L4": {
+        "L": 4,
+        "m_bonds": 3,
+        "p_D": -13,
+        "S_H": 200,
+        "D": -0.065,
+        "E_num": 319,
+        "E_shift": 1.595,
+        "e_open_per_bond": -1.592407963229228,
+        "margin_per_site": 0.0025920367707719105,
+        "worst_gershgorin_ratio": 0.00013232715900812764,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 1200
+      },
+      "L7": {
+        "L": 7,
+        "m_bonds": 6,
+        "p_D": -13,
+        "S_H": 200,
+        "D": -0.065,
+        "E_num": 298,
+        "E_shift": 1.49,
+        "e_open_per_bond": -1.484847059299618,
+        "margin_per_site": 0.00515294070038208,
+        "worst_gershgorin_ratio": 0.003145920766655763,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 2400
+      }
+    },
+    "-10": {
+      "L4": {
+        "L": 4,
+        "m_bonds": 3,
+        "p_D": -10,
+        "S_H": 200,
+        "D": -0.05,
+        "E_num": 317,
+        "E_shift": 1.585,
+        "e_open_per_bond": -1.5822078829075512,
+        "margin_per_site": 0.0027921170924487537,
+        "worst_gershgorin_ratio": 0.00015840946707612602,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 1200
+      },
+      "L7": {
+        "L": 7,
+        "m_bonds": 6,
+        "p_D": -10,
+        "S_H": 200,
+        "D": -0.05,
+        "E_num": 296,
+        "E_shift": 1.48,
+        "e_open_per_bond": -1.474179410733636,
+        "margin_per_site": 0.005820589266364085,
+        "worst_gershgorin_ratio": 0.00304391304962337,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 2400
+      }
+    },
+    "-5": {
+      "L4": {
+        "L": 4,
+        "m_bonds": 3,
+        "p_D": -5,
+        "S_H": 200,
+        "D": -0.025,
+        "E_num": 314,
+        "E_shift": 1.57,
+        "e_open_per_bond": -1.5653232633275556,
+        "margin_per_site": 0.004676736672444504,
+        "worst_gershgorin_ratio": 0.00013624712482851464,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 1200
+      },
+      "L7": {
+        "L": 7,
+        "m_bonds": 6,
+        "p_D": -5,
+        "S_H": 200,
+        "D": -0.025,
+        "E_num": 292,
+        "E_shift": 1.46,
+        "e_open_per_bond": -1.4565437783080366,
+        "margin_per_site": 0.003456221691963357,
+        "worst_gershgorin_ratio": 0.0028971188448849716,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 2400
+      }
+    },
+    "0": {
+      "L4": {
+        "L": 4,
+        "m_bonds": 3,
+        "p_D": 0,
+        "S_H": 200,
+        "D": 0.0,
+        "E_num": 311,
+        "E_shift": 1.555,
+        "e_open_per_bond": -1.5485837703548624,
+        "margin_per_site": 0.00641622964513755,
+        "worst_gershgorin_ratio": 0.00012949181291332934,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 1200
+      },
+      "L7": {
+        "L": 7,
+        "m_bonds": 6,
+        "p_D": 0,
+        "S_H": 200,
+        "D": 0.0,
+        "E_num": 289,
+        "E_shift": 1.445,
+        "e_open_per_bond": -1.4390886637843658,
+        "margin_per_site": 0.005911336215634222,
+        "worst_gershgorin_ratio": 0.0030159608577378094,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 2400
+      }
+    },
+    "5": {
+      "L4": {
+        "L": 4,
+        "m_bonds": 3,
+        "p_D": 5,
+        "S_H": 200,
+        "D": 0.025,
+        "E_num": 307,
+        "E_shift": 1.535,
+        "e_open_per_bond": -1.5319901707567138,
+        "margin_per_site": 0.0030098292432860774,
+        "worst_gershgorin_ratio": 0.00013628353826788953,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 1200
+      },
+      "L7": {
+        "L": 7,
+        "m_bonds": 6,
+        "p_D": 5,
+        "S_H": 200,
+        "D": 0.025,
+        "E_num": 286,
+        "E_shift": 1.43,
+        "e_open_per_bond": -1.4238727714664783,
+        "margin_per_site": 0.006127228533521656,
+        "worst_gershgorin_ratio": 0.0028612520090973703,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 2400
+      }
+    },
+    "10": {
+      "L4": {
+        "L": 4,
+        "m_bonds": 3,
+        "p_D": 10,
+        "S_H": 200,
+        "D": 0.05,
+        "E_num": 304,
+        "E_shift": 1.52,
+        "e_open_per_bond": -1.5155431422993269,
+        "margin_per_site": 0.004456857700673167,
+        "worst_gershgorin_ratio": 0.0001265642040380044,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 1200
+      },
+      "L7": {
+        "L": 7,
+        "m_bonds": 6,
+        "p_D": 10,
+        "S_H": 200,
+        "D": 0.05,
+        "E_num": 283,
+        "E_shift": 1.415,
+        "e_open_per_bond": -1.4087670832046228,
+        "margin_per_site": 0.006232916795377186,
+        "worst_gershgorin_ratio": 0.0028880987119919155,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 2400
+      }
+    },
+    "15": {
+      "L4": {
+        "L": 4,
+        "m_bonds": 3,
+        "p_D": 15,
+        "S_H": 200,
+        "D": 0.075,
+        "E_num": 301,
+        "E_shift": 1.505,
+        "e_open_per_bond": -1.4992432738558754,
+        "margin_per_site": 0.00575672614412448,
+        "worst_gershgorin_ratio": 0.00013180314908822766,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 1200
+      },
+      "L7": {
+        "L": 7,
+        "m_bonds": 6,
+        "p_D": 15,
+        "S_H": 200,
+        "D": 0.075,
+        "E_num": 280,
+        "E_shift": 1.4,
+        "e_open_per_bond": -1.393772366606809,
+        "margin_per_site": 0.00622763339319099,
+        "worst_gershgorin_ratio": 0.00294075722922571,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 2400
+      }
+    },
+    "20": {
+      "L4": {
+        "L": 4,
+        "m_bonds": 3,
+        "p_D": 20,
+        "S_H": 200,
+        "D": 0.1,
+        "E_num": 298,
+        "E_shift": 1.49,
+        "e_open_per_bond": -1.4830910659336616,
+        "margin_per_site": 0.0069089340663384124,
+        "worst_gershgorin_ratio": 0.0001387085867463611,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 1200
+      },
+      "L7": {
+        "L": 7,
+        "m_bonds": 6,
+        "p_D": 20,
+        "S_H": 200,
+        "D": 0.1,
+        "E_num": 277,
+        "E_shift": 1.385,
+        "e_open_per_bond": -1.3788893570438652,
+        "margin_per_site": 0.006110642956134837,
+        "worst_gershgorin_ratio": 0.003060235442717385,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 2400
+      }
+    },
+    "23": {
+      "L4": {
+        "L": 4,
+        "m_bonds": 3,
+        "p_D": 23,
+        "S_H": 200,
+        "D": 0.115,
+        "E_num": 296,
+        "E_shift": 1.48,
+        "e_open_per_bond": -1.473470793670704,
+        "margin_per_site": 0.006529206329295878,
+        "worst_gershgorin_ratio": 0.0001524997524029459,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 1200
+      },
+      "L7": {
+        "L": 7,
+        "m_bonds": 6,
+        "p_D": 23,
+        "S_H": 200,
+        "D": 0.115,
+        "E_num": 275,
+        "E_shift": 1.375,
+        "e_open_per_bond": -1.3700134644976958,
+        "margin_per_site": 0.004986535502304212,
+        "worst_gershgorin_ratio": 0.00286900721857819,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 2400
+      }
+    },
+    "25": {
+      "L4": {
+        "L": 4,
+        "m_bonds": 3,
+        "p_D": 25,
+        "S_H": 200,
+        "D": 0.125,
+        "E_num": 294,
+        "E_shift": 1.47,
+        "e_open_per_bond": -1.4670869316102724,
+        "margin_per_site": 0.002913068389727602,
+        "worst_gershgorin_ratio": 0.00013286995999806095,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 1200
+      },
+      "L7": {
+        "L": 7,
+        "m_bonds": 6,
+        "p_D": 25,
+        "S_H": 200,
+        "D": 0.125,
+        "E_num": 274,
+        "E_shift": 1.37,
+        "e_open_per_bond": -1.3641187575722529,
+        "margin_per_site": 0.005881242427747235,
+        "worst_gershgorin_ratio": 0.0029442278882925166,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 2400
+      }
+    },
+    "28": {
+      "L4": {
+        "L": 4,
+        "m_bonds": 3,
+        "p_D": 28,
+        "S_H": 200,
+        "D": 0.14,
+        "E_num": 293,
+        "E_shift": 1.465,
+        "e_open_per_bond": -1.4575556658998103,
+        "margin_per_site": 0.007444334100189742,
+        "worst_gershgorin_ratio": 0.00016141497144417372,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 1200
+      },
+      "L7": {
+        "L": 7,
+        "m_bonds": 6,
+        "p_D": 28,
+        "S_H": 200,
+        "D": 0.14,
+        "E_num": 272,
+        "E_shift": 1.36,
+        "e_open_per_bond": -1.3553106351243858,
+        "margin_per_site": 0.0046893648756143325,
+        "worst_gershgorin_ratio": 0.002854983741599426,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 2400
+      }
+    },
+    "30": {
+      "L4": {
+        "L": 4,
+        "m_bonds": 3,
+        "p_D": 30,
+        "S_H": 200,
+        "D": 0.15,
+        "E_num": 291,
+        "E_shift": 1.455,
+        "e_open_per_bond": -1.451231197864005,
+        "margin_per_site": 0.003768802135995175,
+        "worst_gershgorin_ratio": 0.0001254956005141139,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 1200
+      },
+      "L7": {
+        "L": 7,
+        "m_bonds": 6,
+        "p_D": 30,
+        "S_H": 200,
+        "D": 0.15,
+        "E_num": 271,
+        "E_shift": 1.355,
+        "e_open_per_bond": -1.3494612389961609,
+        "margin_per_site": 0.005538761003839099,
+        "worst_gershgorin_ratio": 0.0030074688811509986,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 2400
+      }
+    },
+    "33": {
+      "L4": {
+        "L": 4,
+        "m_bonds": 3,
+        "p_D": 33,
+        "S_H": 200,
+        "D": 0.165,
+        "E_num": 289,
+        "E_shift": 1.445,
+        "e_open_per_bond": -1.4417890942599927,
+        "margin_per_site": 0.003210905740007375,
+        "worst_gershgorin_ratio": 0.0001265995524590835,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 1200
+      },
+      "L7": {
+        "L": 7,
+        "m_bonds": 6,
+        "p_D": 33,
+        "S_H": 200,
+        "D": 0.165,
+        "E_num": 269,
+        "E_shift": 1.345,
+        "e_open_per_bond": -1.3407212737243934,
+        "margin_per_site": 0.004278726275606548,
+        "worst_gershgorin_ratio": 0.003019172675521986,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 2400
+      }
+    },
+    "36": {
+      "L4": {
+        "L": 4,
+        "m_bonds": 3,
+        "p_D": 36,
+        "S_H": 200,
+        "D": 0.18,
+        "E_num": 287,
+        "E_shift": 1.435,
+        "e_open_per_bond": -1.4324005418674195,
+        "margin_per_site": 0.0025994581325805566,
+        "worst_gershgorin_ratio": 0.00014983011533331592,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 1200
+      },
+      "L7": {
+        "L": 7,
+        "m_bonds": 6,
+        "p_D": 36,
+        "S_H": 200,
+        "D": 0.18,
+        "E_num": 267,
+        "E_shift": 1.335,
+        "e_open_per_bond": -1.3320223806063736,
+        "margin_per_site": 0.002977619393626396,
+        "worst_gershgorin_ratio": 0.003067492904847313,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 2400
+      }
+    },
+    "39": {
+      "L4": {
+        "L": 4,
+        "m_bonds": 3,
+        "p_D": 39,
+        "S_H": 200,
+        "D": 0.195,
+        "E_num": 286,
+        "E_shift": 1.43,
+        "e_open_per_bond": -1.4230655682834978,
+        "margin_per_site": 0.0069344317165020986,
+        "worst_gershgorin_ratio": 0.00015880135742918355,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 1200
+      },
+      "L7": {
+        "L": 7,
+        "m_bonds": 6,
+        "p_D": 39,
+        "S_H": 200,
+        "D": 0.195,
+        "E_num": 265,
+        "E_shift": 1.325,
+        "e_open_per_bond": -1.3233646880333567,
+        "margin_per_site": 0.001635311966643238,
+        "worst_gershgorin_ratio": 0.0029478226579158218,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 2400
+      }
+    },
+    "42": {
+      "L4": {
+        "L": 4,
+        "m_bonds": 3,
+        "p_D": 42,
+        "S_H": 200,
+        "D": 0.21,
+        "E_num": 284,
+        "E_shift": 1.42,
+        "e_open_per_bond": -1.413784190806395,
+        "margin_per_site": 0.006215809193604871,
+        "worst_gershgorin_ratio": 0.00012951782446180005,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 1200
+      },
+      "L7": {
+        "L": 7,
+        "m_bonds": 6,
+        "p_D": 42,
+        "S_H": 200,
+        "D": 0.21,
+        "E_num": 264,
+        "E_shift": 1.32,
+        "e_open_per_bond": -1.3147483203537138,
+        "margin_per_site": 0.005251679646286256,
+        "worst_gershgorin_ratio": 0.002892355000767566,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 2400
+      }
+    },
+    "45": {
+      "L4": {
+        "L": 4,
+        "m_bonds": 3,
+        "p_D": 45,
+        "S_H": 200,
+        "D": 0.225,
+        "E_num": 282,
+        "E_shift": 1.41,
+        "e_open_per_bond": -1.4045564166440598,
+        "margin_per_site": 0.005443583355940085,
+        "worst_gershgorin_ratio": 0.00012658167725021485,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 1200
+      },
+      "L7": {
+        "L": 7,
+        "m_bonds": 6,
+        "p_D": 45,
+        "S_H": 200,
+        "D": 0.225,
+        "E_num": 262,
+        "E_shift": 1.31,
+        "e_open_per_bond": -1.306173397916266,
+        "margin_per_site": 0.0038266020837340875,
+        "worst_gershgorin_ratio": 0.0029710025701206177,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 2400
+      }
+    },
+    "47": {
+      "L4": {
+        "L": 4,
+        "m_bonds": 3,
+        "p_D": 47,
+        "S_H": 200,
+        "D": 0.235,
+        "E_num": 281,
+        "E_shift": 1.405,
+        "e_open_per_bond": -1.3984343459070538,
+        "margin_per_site": 0.006565654092946183,
+        "worst_gershgorin_ratio": 0.00012519730989879463,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 1200
+      },
+      "L7": {
+        "L": 7,
+        "m_bonds": 6,
+        "p_D": 47,
+        "S_H": 200,
+        "D": 0.235,
+        "E_num": 261,
+        "E_shift": 1.305,
+        "e_open_per_bond": -1.30047986573378,
+        "margin_per_site": 0.0045201342662199995,
+        "worst_gershgorin_ratio": 0.0029007622488279594,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 2400
+      }
+    },
+    "48": {
+      "L4": {
+        "L": 4,
+        "m_bonds": 3,
+        "p_D": 48,
+        "S_H": 200,
+        "D": 0.24,
+        "E_num": 280,
+        "E_shift": 1.4,
+        "e_open_per_bond": -1.3953822431358178,
+        "margin_per_site": 0.004617756864182088,
+        "worst_gershgorin_ratio": 0.00013541919997805962,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 1200
+      },
+      "L7": {
+        "L": 7,
+        "m_bonds": 6,
+        "p_D": 48,
+        "S_H": 200,
+        "D": 0.24,
+        "E_num": 260,
+        "E_shift": 1.3,
+        "e_open_per_bond": -1.2976400371184331,
+        "margin_per_site": 0.002359962881566924,
+        "worst_gershgorin_ratio": 0.0029531869731727056,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 2400
+      }
+    },
+    "50": {
+      "L4": {
+        "L": 4,
+        "m_bonds": 3,
+        "p_D": 50,
+        "S_H": 200,
+        "D": 0.25,
+        "E_num": 279,
+        "E_shift": 1.395,
+        "e_open_per_bond": -1.3892958999219596,
+        "margin_per_site": 0.005704100078040453,
+        "worst_gershgorin_ratio": 0.00014505993203783873,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 1200
+      },
+      "L7": {
+        "L": 7,
+        "m_bonds": 6,
+        "p_D": 50,
+        "S_H": 200,
+        "D": 0.25,
+        "E_num": 259,
+        "E_shift": 1.295,
+        "e_open_per_bond": -1.2919742754332988,
+        "margin_per_site": 0.003025724566701138,
+        "worst_gershgorin_ratio": 0.0029974999069963815,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 2400
+      }
+    },
+    "-27": {
+      "L4": {
+        "L": 4,
+        "m_bonds": 3,
+        "p_D": -27,
+        "S_H": 200,
+        "D": -0.135,
+        "E_num": 329,
+        "E_shift": 1.645,
+        "e_open_per_bond": -1.6406889109672762,
+        "margin_per_site": 0.004311089032723814,
+        "worst_gershgorin_ratio": 0.0001467609317842289,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 1200
+      },
+      "L7": {
+        "L": 7,
+        "m_bonds": 6,
+        "p_D": -27,
+        "S_H": 200,
+        "D": -0.135,
+        "E_num": 308,
+        "E_shift": 1.54,
+        "e_open_per_bond": -1.5354749886739147,
+        "margin_per_site": 0.004525011326085293,
+        "worst_gershgorin_ratio": 0.003014777623320697,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 2400
+      }
+    },
+    "44": {
+      "L4": {
+        "L": 4,
+        "m_bonds": 3,
+        "p_D": 44,
+        "S_H": 200,
+        "D": 0.22,
+        "E_num": 283,
+        "E_shift": 1.415,
+        "e_open_per_bond": -1.407626385404667,
+        "margin_per_site": 0.0073736145953331445,
+        "worst_gershgorin_ratio": 0.00014839705636404688,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 1200
+      },
+      "L7": {
+        "L": 7,
+        "m_bonds": 6,
+        "p_D": 44,
+        "S_H": 200,
+        "D": 0.22,
+        "E_num": 263,
+        "E_shift": 1.315,
+        "e_open_per_bond": -1.3090270931027301,
+        "margin_per_site": 0.005972906897269814,
+        "worst_gershgorin_ratio": 0.0029749463637926965,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 2400
+      }
+    },
+    "46": {
+      "L4": {
+        "L": 4,
+        "m_bonds": 3,
+        "p_D": 46,
+        "S_H": 200,
+        "D": 0.23,
+        "E_num": 281,
+        "E_shift": 1.405,
+        "e_open_per_bond": -1.4014924035909968,
+        "margin_per_site": 0.003507596409003222,
+        "worst_gershgorin_ratio": 0.00012593807423399994,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 1200
+      },
+      "L7": {
+        "L": 7,
+        "m_bonds": 6,
+        "p_D": 46,
+        "S_H": 200,
+        "D": 0.23,
+        "E_num": 261,
+        "E_shift": 1.305,
+        "e_open_per_bond": -1.303324320721847,
+        "margin_per_site": 0.0016756792781529306,
+        "worst_gershgorin_ratio": 0.002903282474107982,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 2400
+      }
+    },
+    "49": {
+      "L4": {
+        "L": 4,
+        "m_bonds": 3,
+        "p_D": 49,
+        "S_H": 200,
+        "D": 0.245,
+        "E_num": 279,
+        "E_shift": 1.395,
+        "e_open_per_bond": -1.3923360947039023,
+        "margin_per_site": 0.002663905296097724,
+        "worst_gershgorin_ratio": 0.00015945782342896564,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 1200
+      },
+      "L7": {
+        "L": 7,
+        "m_bonds": 6,
+        "p_D": 49,
+        "S_H": 200,
+        "D": 0.245,
+        "E_num": 260,
+        "E_shift": 1.3,
+        "e_open_per_bond": -1.294804838994515,
+        "margin_per_site": 0.005195161005485005,
+        "worst_gershgorin_ratio": 0.003007833345691324,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 2400
+      }
+    },
+    "-59_400": {
+      "S_H": 400,
+      "p_D": -59,
+      "L4": {
+        "L": 4,
+        "m_bonds": 3,
+        "p_D": -59,
+        "S_H": 400,
+        "D": -0.1475,
+        "E_num": 661,
+        "E_shift": 1.6525,
+        "e_open_per_bond": -1.6494273170232017,
+        "margin_per_site": 0.003072682976798413,
+        "worst_gershgorin_ratio": 0.00024052580374700483,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 2400
+      },
+      "L7": {
+        "L": 7,
+        "m_bonds": 6,
+        "p_D": -59,
+        "S_H": 400,
+        "D": -0.1475,
+        "E_num": 619,
+        "E_shift": 1.5475,
+        "e_open_per_bond": -1.5446602388202977,
+        "margin_per_site": 0.002839761179702416,
+        "worst_gershgorin_ratio": 0.004226135137287201,
+        "certified_margin_lb_num": 1,
+        "certified_margin_lb_den": 4800
+      }
+    }
+  }
+}

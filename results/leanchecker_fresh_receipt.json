@@ -1,0 +1,12 @@
+{
+  "schema": "rs9-haldane-leanchecker-fresh-receipt-v1",
+  "package": "HaldaneMacroBand",
+  "command": "nice -n 15 lake env leanchecker --fresh HaldaneMacroBand",
+  "lean_toolchain": "leanprover/lean4:v4.36.0",
+  "exit_code": 0,
+  "elapsed_s": 9238,
+  "macro_band_theorem_lean_sha256": "8e125a3754ec4cfc5cdccab95823f7011f4103989787476afc48a598df1b2d42",
+  "macro_band_theorem_olean_sha256": "18246552b4c401fc4843bfa81747151dbc302bbe78b2761427cfbd95c6e92256",
+  "root_olean_sha256": "ca494311bf2c8449b6f1a1af688649e48fe4a2b1df0afe76209226c485aa9f27",
+  "timestamp": "2026-12-03T20:23:00+1100"
+}

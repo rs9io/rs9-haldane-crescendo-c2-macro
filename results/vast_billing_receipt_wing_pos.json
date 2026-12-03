@@ -1,0 +1,17 @@
+{
+  "ticket": "RS9-1480",
+  "phase": "option_c_wing_pos",
+  "instance_id": 63717354,
+  "gpu_name": "RTX 5090",
+  "num_gpus": 4,
+  "dph_total": 1.880474074074074,
+  "reason": "completed_all_anchors_recovered_after_server_restart",
+  "anchors_downloaded": 10,
+  "target_anchors": 10,
+  "destroyed_verified": true,
+  "elapsed_s": 32657.6,
+  "elapsed_hr": 9.0716,
+  "estimated_instance_cost_usd": 17.0588,
+  "balance_end_usd": 62.5317,
+  "timestamp": "2026-12-03T11:50:56+1100"
+}

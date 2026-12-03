@@ -1,0 +1,10 @@
+name = "HaldaneD6Transport"
+version = "0.1.0"
+defaultTargets = ["HaldaneD6Transport"]
+
+[[require]]
+name = "PurityBootstrap"
+path = "../PurityBootstrap"
+
+[[lean_lib]]
+name = "HaldaneD6Transport"

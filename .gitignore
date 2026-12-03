@@ -1,0 +1,9 @@
+audit/
+.lake/
+lean/.lake/
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+._*
+SHIPPED.json
