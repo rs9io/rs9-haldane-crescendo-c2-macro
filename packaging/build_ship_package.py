@@ -152,8 +152,6 @@ FORBIDDEN_PUBLIC_PATTERNS = [
     ),
 ]
 
-# Scholarly manuscript & figure hygiene patterns (zero cloud spend, ops/incident narratives,
-# cloud instance IDs, internal sprint labels, or bug confessions).
 FORBIDDEN_MANUSCRIPT_COMMON_PATTERNS = [
     (r"\bUSD\b", "cloud currency unit"),
     (r"\b(?:63736294|63696149|63717354|63720911|63717382|136815)\b", "cloud instance or host ID"),
@@ -194,42 +192,26 @@ def run_cmd(cmd: list[str], cwd: Path, env: dict[str, str] | None = None) -> sub
     return proc
 
 
-def check_forbidden_text(
-    txt: str,
-    label: str,
-    manuscript_mode: bool = False,
-    is_tex: bool = False,
-    rendered_text: bool = False,
-    is_markdown: bool = False,
-) -> None:
-    for pat, desc in FORBIDDEN_PUBLIC_PATTERNS:
+def check_forbidden_text(txt: str, label: str, kind: str = "raw") -> None:
+    patterns = [*FORBIDDEN_PUBLIC_PATTERNS, *FORBIDDEN_MANUSCRIPT_COMMON_PATTERNS]
+    if kind in ("tex", "markdown"):
+        patterns.append(FORBIDDEN_TEX_DOLLAR_PATTERN)
+    elif kind == "rendered":
+        patterns.append(FORBIDDEN_RENDERED_DOLLAR_PATTERN)
+    for pat, desc in patterns:
         m = re.search(pat, txt, re.I)
         if m is not None:
             raise RuntimeError(f"Forbidden {desc} ({m.group(0)!r}) in {label}")
-    if manuscript_mode:
-        patterns = list(FORBIDDEN_MANUSCRIPT_COMMON_PATTERNS)
-        if is_tex:
-            patterns.append(FORBIDDEN_TEX_DOLLAR_PATTERN)
-        elif rendered_text:
-            patterns.append(FORBIDDEN_RENDERED_DOLLAR_PATTERN)
-        for pat, desc in patterns:
-            m = re.search(pat, txt, re.I)
-            if m is not None:
-                raise RuntimeError(f"Forbidden {desc} ({m.group(0)!r}) in {label}")
-        if is_markdown:
-            # Check both escaped \$<digit> and unescaped $<digit> outside exact scientific-notation / display math
-            m_esc = re.search(FORBIDDEN_TEX_DOLLAR_PATTERN[0], txt, re.I)
-            if m_esc is not None:
-                raise RuntimeError(f"Forbidden {FORBIDDEN_TEX_DOLLAR_PATTERN[1]} ({m_esc.group(0)!r}) in {label}")
-            no_disp = re.sub(r"\$\$.*?\$\$", "", txt, flags=re.S)
-            no_sci = re.sub(
-                r"(?<!\\)\$[0-9]+(?:\.[0-9]+)?\s*\\(?:times|cdot)\s*10\^\{-?[0-9]+\}\$",
-                "",
-                no_disp,
-            )
-            m_cur = re.search(FORBIDDEN_RENDERED_DOLLAR_PATTERN[0], no_sci, re.I)
-            if m_cur is not None:
-                raise RuntimeError(f"Forbidden Markdown currency spend ({m_cur.group(0)!r}) in {label}")
+    if kind == "markdown":
+        no_disp = re.sub(r"\$\$.*?\$\$", "", txt, flags=re.S)
+        no_sci = re.sub(
+            r"(?<!\\)\$[0-9]+(?:\.[0-9]+)?\s*\\(?:times|cdot)\s*10\^\{-?[0-9]+\}\$",
+            "",
+            no_disp,
+        )
+        m_cur = re.search(FORBIDDEN_RENDERED_DOLLAR_PATTERN[0], no_sci, re.I)
+        if m_cur is not None:
+            raise RuntimeError(f"Forbidden Markdown currency spend ({m_cur.group(0)!r}) in {label}")
 
 
 def check_no_pua_glyphs(txt: str, label: str) -> None:
@@ -400,10 +382,9 @@ def _parse_pdf_stream_filters(dbytes: bytes, label: str, idx: int) -> list[bytes
     raise RuntimeError(f"Unsupported /Filter value token {(kind, val)!r} in {label} stream #{idx}")
 
 
-def scan_pdf_streams(pdf_path: Path, label: str, manuscript_mode: bool = True) -> None:
+def scan_pdf_streams(pdf_path: Path, label: str) -> None:
     raw = pdf_path.read_bytes()
-    check_forbidden_text(raw.decode("latin1"), f"{label} (raw bytes)", manuscript_mode=manuscript_mode)
-    # Index indirect scalar integer objects for `/Length <obj> <gen> R` resolution.
+    check_forbidden_text(raw.decode("latin1"), f"{label} (raw bytes)")
     int_objs: dict[tuple[int, int], int] = {}
     for om in re.finditer(rb"\b(\d+)\s+(\d+)\s+obj\s+(\d+)\s+endobj\b", raw):
         int_objs[(int(om.group(1)), int(om.group(2)))] = int(om.group(3))
@@ -436,13 +417,9 @@ def scan_pdf_streams(pdf_path: Path, label: str, manuscript_mode: bool = True) -
         filters = _parse_pdf_stream_filters(dbytes, label, idx)
         if filters == [b"FlateDecode"]:
             inflated = _strict_zlib_decompress(chunk, f"{label} (FlateDecode stream #{idx})")
-            check_forbidden_text(
-                inflated.decode("latin1"), f"{label} (flate stream #{idx})", manuscript_mode=manuscript_mode
-            )
+            check_forbidden_text(inflated.decode("latin1"), f"{label} (flate stream #{idx})")
         elif filters == []:
-            check_forbidden_text(
-                chunk.decode("latin1"), f"{label} (raw stream #{idx})", manuscript_mode=manuscript_mode
-            )
+            check_forbidden_text(chunk.decode("latin1"), f"{label} (raw stream #{idx})")
         else:
             raise RuntimeError(f"Unsupported PDF /Filter chain {filters!r} in {label} stream #{idx}")
         pos = data_end + em.end()
@@ -450,10 +427,10 @@ def scan_pdf_streams(pdf_path: Path, label: str, manuscript_mode: bool = True) -
     require(idx > 0, f"No PDF streams found in {label}")
 
 
-def scan_png_chunks(png_path: Path, label: str, manuscript_mode: bool = True) -> None:
+def scan_png_chunks(png_path: Path, label: str) -> None:
     raw = png_path.read_bytes()
     require(raw.startswith(b"\x89PNG\r\n\x1a\n"), f"Invalid PNG header in {label}")
-    check_forbidden_text(raw.decode("latin1"), f"{label} (raw bytes)", manuscript_mode=manuscript_mode)
+    check_forbidden_text(raw.decode("latin1"), f"{label} (raw bytes)")
     pos = 8
     chunk_idx = 0
     seen_ihdr = False
@@ -480,9 +457,7 @@ def scan_png_chunks(png_path: Path, label: str, manuscript_mode: bool = True) ->
         if ctype == b"IDAT":
             idat_parts.append(cdata)
         elif ctype == b"tEXt":
-            check_forbidden_text(
-                cdata.decode("latin1"), f"{label} (PNG tEXt)", manuscript_mode=manuscript_mode, rendered_text=True
-            )
+            check_forbidden_text(cdata.decode("latin1"), f"{label} (PNG tEXt)", kind="rendered")
         elif ctype == b"zTXt":
             nul = cdata.find(b"\x00")
             require(nul >= 0 and nul + 2 <= len(cdata), f"Malformed PNG zTXt chunk in {label}")
@@ -490,12 +465,7 @@ def scan_png_chunks(png_path: Path, label: str, manuscript_mode: bool = True) ->
             comp_method = cdata[nul + 1]
             require(comp_method == 0, f"Unsupported PNG zTXt compression {comp_method} in {label}")
             inflated = _strict_zlib_decompress(cdata[nul + 2 :], f"{label} (PNG zTXt:{kw})")
-            check_forbidden_text(
-                kw + "\n" + inflated.decode("latin1"),
-                f"{label} (PNG zTXt:{kw})",
-                manuscript_mode=manuscript_mode,
-                rendered_text=True,
-            )
+            check_forbidden_text(kw + "\n" + inflated.decode("latin1"), f"{label} (PNG zTXt:{kw})", kind="rendered")
         elif ctype == b"iTXt":
             nul1 = cdata.find(b"\x00")
             require(nul1 >= 0 and nul1 + 3 <= len(cdata), f"Malformed PNG iTXt chunk in {label}")
@@ -515,8 +485,7 @@ def scan_png_chunks(png_path: Path, label: str, manuscript_mode: bool = True) ->
             check_forbidden_text(
                 kw + "\n" + payload.decode("utf-8", errors="replace"),
                 f"{label} (PNG iTXt:{kw})",
-                manuscript_mode=manuscript_mode,
-                rendered_text=True,
+                kind="rendered",
             )
         pos = data_end + 4
         chunk_idx += 1
@@ -530,9 +499,7 @@ def scan_png_chunks(png_path: Path, label: str, manuscript_mode: bool = True) ->
     require(len(idat_parts) > 0, f"Missing IDAT image data chunks in {label}")
     inflated_idat = _strict_zlib_decompress(b"".join(idat_parts), f"{label} (PNG IDAT)")
     require(len(inflated_idat) > 0, f"Empty inflated PNG IDAT payload in {label}")
-    check_forbidden_text(
-        inflated_idat.decode("latin1"), f"{label} (PNG IDAT inflated)", manuscript_mode=manuscript_mode
-    )
+    check_forbidden_text(inflated_idat.decode("latin1"), f"{label} (PNG IDAT inflated)")
 
 
 def strip_tex_comments(tex_src: str) -> str:
@@ -877,7 +844,7 @@ def compile_manuscript(
     m_pages = re.search(r"^Pages:\s+(\d+)", info, re.M)
     require(m_pages is not None, "Could not parse page count from pdfinfo")
     pages = int(m_pages.group(1))
-    check_forbidden_text(info, f"pdfinfo ({work_dir.name})", manuscript_mode=True, rendered_text=True)
+    check_forbidden_text(info, f"pdfinfo ({work_dir.name})", kind="rendered")
     require(
         re.search(rf"^Title:\s+{re.escape(EXPECTED_TITLE)}\s*$", info, re.M) is not None,
         f"pdfinfo Title mismatch in {work_dir.name}:\n{info}",
@@ -898,12 +865,10 @@ def compile_manuscript(
         for g in GARBLED_GLYPHS:
             require(g not in txt, f"Garbled glyph {g!r} found in pdftotext {mode_args} ({work_dir.name})")
         check_no_pua_glyphs(txt, f"manuscript.pdf pdftotext {mode_args} ({work_dir.name})")
-        check_forbidden_text(
-            txt, f"pdftotext {mode_args} ({work_dir.name})", manuscript_mode=True, rendered_text=True
-        )
+        check_forbidden_text(txt, f"pdftotext {mode_args} ({work_dir.name})", kind="rendered")
     if expected_pdf_rows is not None:
         verify_rendered_table1_in_pdf(extracted_layout, expected_pdf_rows, work_dir.name)
-    scan_pdf_streams(pdf_path, f"manuscript.pdf ({work_dir.name})", manuscript_mode=True)
+    scan_pdf_streams(pdf_path, f"manuscript.pdf ({work_dir.name})")
     return pages, extracted_default, info.strip(), sha256_file(pdf_path)
 
 
@@ -947,9 +912,7 @@ def verify_arxiv_tarball(
     expected_pdf_rows: list[tuple[str, ...]] | None = None,
 ) -> str:
     decompressed = gzip.decompress(tar_path.read_bytes())
-    check_forbidden_text(
-        decompressed.decode("latin1"), "decompressed arxiv-submission.tar.gz", manuscript_mode=True, is_tex=True
-    )
+    check_forbidden_text(decompressed.decode("latin1"), "decompressed arxiv-submission.tar.gz")
 
     member_lines: list[str] = []
     with tarfile.open(fileobj=io.BytesIO(decompressed), mode="r:") as tf:
@@ -980,6 +943,11 @@ def verify_arxiv_tarball(
                 f"  - {m.name} | bytes={ep.stat().st_size} | sha256={sha256_file(ep)} | "
                 f"mode={oct(m.mode)} | mtime={m.mtime} | uid={m.uid} | gid={m.gid}"
             )
+        check_forbidden_text(
+            (td_path / "manuscript.tex").read_text(encoding="utf-8"),
+            "arxiv-submission.tar.gz:manuscript.tex",
+            kind="tex",
+        )
         rebuilt_pages, _, pinfo, rebuilt_pdf_sha = compile_manuscript(
             td_path, expected_mtime, expected_pdf_rows=expected_pdf_rows
         )
@@ -1110,6 +1078,20 @@ def _check_live_dir_clean_readonly(repo_root: Path, target_dir: Path) -> None:
         )
 
 
+def _verify_live_inputs(live_root: Path, expected_live_inputs: dict[Path, str] | None, phase: str) -> None:
+    if not expected_live_inputs:
+        return
+    for in_rel, exp_sha in expected_live_inputs.items():
+        _require_no_symlink_in_relpath(live_root, in_rel)
+        live_in = live_root / in_rel
+        require(live_in.is_file(), f"Live input vanished during {phase}: {in_rel}")
+        cur_sha = sha256_file(live_in)
+        require(
+            cur_sha == exp_sha,
+            f"Live input {in_rel} changed during {phase} ({cur_sha} != {exp_sha}); rolling back.",
+        )
+
+
 def _promote_built_outputs(
     live_root: Path,
     stage_root: Path,
@@ -1132,17 +1114,7 @@ def _promote_built_outputs(
     promo_exc: BaseException | None = None
     try:
         try:
-            # Verify live input sources did not mutate concurrently during staged compilation
-            if expected_live_inputs:
-                for in_rel, exp_sha in expected_live_inputs.items():
-                    _require_no_symlink_in_relpath(live_root, in_rel)
-                    live_in = live_root / in_rel
-                    require(live_in.is_file(), f"Live input vanished during build: {in_rel}")
-                    cur_sha = sha256_file(live_in)
-                    require(
-                        cur_sha == exp_sha,
-                        f"Live input {in_rel} changed concurrently during build ({cur_sha} != {exp_sha}); refusing stale promotion.",
-                    )
+            _verify_live_inputs(live_root, expected_live_inputs, "build")
             for rel in rels:
                 live = live_root / rel
                 if live.is_file():
@@ -1157,7 +1129,6 @@ def _promote_built_outputs(
                 tmp = _make_unique_temp(dst.parent, dst.name, ".build_tmp")
                 temp_files.append(tmp)
                 shutil.copy2(src, tmp, follow_symlinks=False)
-                # Scrub xattrs on temp file BEFORE commit so live promotion never fails post-commit
                 scrub_xattr_single(tmp)
                 staged_pairs.append((rel, tmp, dst))
             for rel, tmp, dst in staged_pairs:
@@ -1169,17 +1140,7 @@ def _promote_built_outputs(
                     created_new.append(rel)
                 else:
                     replaced_existing.append(rel)
-            # Post-promotion verification: if any live input changed during staging/promotion, roll back cleanly!
-            if expected_live_inputs:
-                for in_rel, exp_sha in expected_live_inputs.items():
-                    _require_no_symlink_in_relpath(live_root, in_rel)
-                    live_in = live_root / in_rel
-                    require(live_in.is_file(), f"Live input vanished during promotion: {in_rel}")
-                    cur_sha = sha256_file(live_in)
-                    require(
-                        cur_sha == exp_sha,
-                        f"Live input {in_rel} changed during promotion ({cur_sha} != {exp_sha}); rolling back promoted outputs.",
-                    )
+            _verify_live_inputs(live_root, expected_live_inputs, "promotion")
         except BaseException as exc:
             promo_exc = exc
             for rel in created_new:
@@ -1251,25 +1212,22 @@ def _run_build_in_dir(work_root: Path) -> tuple[int, int, str, int]:
 
     # 1. Hygiene, abstract cap, DOI placement, and exact Table 1 JSON checks
     abs_len, active_doi = verify_abstract_and_doi_hygiene(tex_src)
-    check_forbidden_text(tex_src, "ship_package/manuscript.tex", manuscript_mode=True, is_tex=True)
-    check_forbidden_text(readme_src, "ship_package/README_PUBLIC.md", manuscript_mode=True, is_markdown=True)
+    check_forbidden_text(tex_src, "ship_package/manuscript.tex", kind="tex")
+    check_forbidden_text(readme_src, "ship_package/README_PUBLIC.md", kind="markdown")
     require(active_doi in readme_src, f"Active DOI {active_doi!r} missing from ship_package/README_PUBLIC.md")
     expected_pdf_rows = verify_table1_against_json(tex_src)
 
-    # Scan all figure PDFs (fail-closed Flate + zero PUA glyphs) and PNGs (fail-closed chunk inflation)
     for rel in EXPECTED_SHIP_PAYLOADS:
         if rel.startswith("figures/"):
             fp = work_ship_dir / rel
             require(fp.is_file(), f"Missing figure file: {rel}")
             if fp.suffix == ".pdf":
-                scan_pdf_streams(fp, f"ship_package/{rel}", manuscript_mode=True)
+                scan_pdf_streams(fp, f"ship_package/{rel}")
                 fig_txt = run_cmd([PDFTOTEXT_BIN, str(fp), "-"], cwd=work_ship_dir).stdout
                 check_no_pua_glyphs(fig_txt, f"ship_package/{rel}")
-                check_forbidden_text(
-                    fig_txt, f"ship_package/{rel} (pdftotext)", manuscript_mode=True, rendered_text=True
-                )
+                check_forbidden_text(fig_txt, f"ship_package/{rel} (pdftotext)", kind="rendered")
             else:
-                scan_png_chunks(fp, f"ship_package/{rel}", manuscript_mode=True)
+                scan_png_chunks(fp, f"ship_package/{rel}")
 
     # 2. Compile manuscript.tex -> manuscript.pdf with pinned SOURCE_DATE_EPOCH (0 warnings, 0 PUA glyphs, 32/32 rendered rows)
     fixed_mtime = derive_release_mtime(RELEASE_DATE)
@@ -1325,7 +1283,7 @@ def _run_build_in_dir(work_root: Path) -> tuple[int, int, str, int]:
         "files": files_meta,
     }
     manifest_json = json.dumps(manifest, indent=2, sort_keys=True, allow_nan=False) + "\n"
-    check_forbidden_text(manifest_json, "ship_package/SHIP_MANIFEST.json", manuscript_mode=True, rendered_text=True)
+    check_forbidden_text(manifest_json, "ship_package/SHIP_MANIFEST.json", kind="rendered")
     manifest_path = work_ship_dir / "SHIP_MANIFEST.json"
     manifest_path.write_text(manifest_json, encoding="utf-8")
     scrub_xattrs_and_check_cleanliness(work_ship_dir)

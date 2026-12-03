@@ -130,7 +130,6 @@ def save_dual(fig: plt.Figure, out_dir: Path, stem: str) -> None:
     fig.savefig(png_path, format="png", dpi=300, bbox_inches="tight", pad_inches=0.08, metadata=PNG_METADATA)
     plt.close(fig)
 
-    # Verify zero Private-Use-Area Unicode codepoints (BMP + Planes 15/16) in vector PDF text extraction
     txt = subprocess.run([PDFTOTEXT_BIN, str(pdf_path), "-"], capture_output=True, text=True, check=True).stdout
     pua = sorted({
         hex(ord(ch)) for ch in txt
@@ -357,13 +356,9 @@ def make_fig2(
         n_desc = "$n{=}11,12$"
         if high_n13_rec is not None:
             s13 = high_n13_rec["summary"]
-            n13_cases = int(s13["total_cases"])
-            n13_ints = int(s13["total_exact_integer_checks"])
-            hn_cases += n13_cases
-            hn_ints += n13_ints
-            ns_extra = sorted({int(c["n"]) for c in high_n13_rec["cases"]})
-            n_max_hi = max(ns_extra) if ns_extra else 13
-            n_desc = f"$n{{=}}11$–${n_max_hi}$" if n_max_hi >= 13 else "$n{=}11,12$"
+            hn_cases += int(s13["total_cases"])
+            hn_ints += int(s13["total_exact_integer_checks"])
+            n_desc = f"$n{{=}}11$–${max(int(c['n']) for c in high_n13_rec['cases'])}$"
         hn_label = f"High-$n$ CPU=GPU parity\n({hn_cases} cases, {n_desc}; {hn_ints} ints)"
     else:
         hn_label = "High-$n$ CPU=GPU parity\n(pending receipt)"
@@ -698,6 +693,29 @@ def _scrub_xattr_single(p: Path) -> None:
     require(not disallowed, f"Unexpected surviving xattrs {disallowed} on {p.name}")
 
 
+def _verify_live_inputs(live_root: Path, expected_live_inputs: dict[Path, str] | None, phase: str) -> None:
+    if not expected_live_inputs:
+        return
+    for in_rel, exp_sha in expected_live_inputs.items():
+        _require_no_symlink_in_relpath(live_root, in_rel)
+        live_in = live_root / in_rel
+        require(live_in.is_file(), f"Live input vanished during {phase}: {in_rel}")
+        cur_sha = hashlib.sha256(live_in.read_bytes()).hexdigest()
+        require(
+            cur_sha == exp_sha,
+            f"Live input {in_rel} changed during {phase} ({cur_sha} != {exp_sha}); rolling back.",
+        )
+
+
+def _load_optional_parity_receipt(receipt_path: Path, mod_name: str, required: bool) -> dict | None:
+    if not (required or receipt_path.is_file()):
+        return None
+    require(receipt_path.is_file(), f"Missing required {receipt_path.relative_to(ROOT)}")
+    if str(PKG_DIR) not in sys.path:
+        sys.path.insert(0, str(PKG_DIR))
+    return importlib.import_module(mod_name).verify_receipt_readonly(quiet=True)
+
+
 def _promote_staged_outputs(
     live_root: Path,
     stage_root: Path,
@@ -720,17 +738,7 @@ def _promote_staged_outputs(
     promo_exc: BaseException | None = None
     try:
         try:
-            # Verify live input sources (manuscript.tex, README_PUBLIC.md) did not change during build
-            if expected_live_inputs:
-                for in_rel, exp_sha in expected_live_inputs.items():
-                    _require_no_symlink_in_relpath(live_root, in_rel)
-                    live_in = live_root / in_rel
-                    require(live_in.is_file(), f"Live input vanished during build: {in_rel}")
-                    cur_sha = hashlib.sha256(live_in.read_bytes()).hexdigest()
-                    require(
-                        cur_sha == exp_sha,
-                        f"Live input {in_rel} changed concurrently during build ({cur_sha} != {exp_sha}); refusing stale promotion.",
-                    )
+            _verify_live_inputs(live_root, expected_live_inputs, "build")
             for rel in rels:
                 live = live_root / rel
                 if live.is_file():
@@ -757,17 +765,7 @@ def _promote_staged_outputs(
                     created_new.append(rel)
                 else:
                     replaced_existing.append(rel)
-            # Post-promotion verification: if any live input changed during staging/promotion, roll back cleanly!
-            if expected_live_inputs:
-                for in_rel, exp_sha in expected_live_inputs.items():
-                    _require_no_symlink_in_relpath(live_root, in_rel)
-                    live_in = live_root / in_rel
-                    require(live_in.is_file(), f"Live input vanished during promotion: {in_rel}")
-                    cur_sha = hashlib.sha256(live_in.read_bytes()).hexdigest()
-                    require(
-                        cur_sha == exp_sha,
-                        f"Live input {in_rel} changed during promotion ({cur_sha} != {exp_sha}); rolling back promoted outputs.",
-                    )
+            _verify_live_inputs(live_root, expected_live_inputs, "promotion")
         except BaseException as exc:
             promo_exc = exc
             for rel in created_new:
@@ -876,30 +874,16 @@ def main() -> None:
         arb = json.loads((DATA_DIR / "preflight_c2_arb_report.json").read_text(encoding="utf-8"))
         lc_rec = json.loads((RESULTS_DIR / "leanchecker_fresh_receipt.json").read_text(encoding="utf-8"))
 
-        hn_path = PKG_DIR / "high_n_cpu_gpu_parity_receipt.json"
-        high_n_rec = None
-        if args.require_high_n_parity or hn_path.is_file():
-            require(hn_path.is_file(), f"Missing required {hn_path.relative_to(ROOT)}")
-            # Validate AND load the receipt in-process under the exclusive lock (zero TOCTOU)
-            if str(PKG_DIR) not in sys.path:
-                sys.path.insert(0, str(PKG_DIR))
-            vhn = importlib.import_module("verify_high_n_cpu_gpu_parity")
-            high_n_rec = vhn.verify_receipt_readonly(quiet=True)
-
-        hn13_path = PKG_DIR / "high_n_cpu_gpu_parity_n13.json"
-        high_n13_rec = None
-        if args.require_high_n_parity or hn13_path.is_file():
-            require(hn13_path.is_file(), f"Missing required {hn13_path.relative_to(ROOT)}")
-            if str(PKG_DIR) not in sys.path:
-                sys.path.insert(0, str(PKG_DIR))
-            vhn13 = importlib.import_module("verify_high_n_cpu_gpu_parity_n13")
-            # Validate AND return parsed receipt in-process under exclusive lock (zero TOCTOU)
-            high_n13_rec = vhn13.verify_receipt_readonly(quiet=True)
-            require(
-                high_n13_rec.get("all_bit_exact") is True
-                and int(high_n13_rec["summary"]["mismatches"]) == 0,
-                f"Invalid n=13 parity receipt in {hn13_path.relative_to(ROOT)}",
-            )
+        high_n_rec = _load_optional_parity_receipt(
+            PKG_DIR / "high_n_cpu_gpu_parity_receipt.json",
+            "verify_high_n_cpu_gpu_parity",
+            args.require_high_n_parity,
+        )
+        high_n13_rec = _load_optional_parity_receipt(
+            PKG_DIR / "high_n_cpu_gpu_parity_n13.json",
+            "verify_high_n_cpu_gpu_parity_n13",
+            args.require_high_n_parity,
+        )
 
         # Preflight live target directories for symlinks before staging
         has_audit = (ROOT / "audit").is_dir()

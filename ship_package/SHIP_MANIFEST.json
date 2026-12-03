@@ -16,44 +16,44 @@
       "sha256": "0987b3bfc67336b48a0e4fb8381269950f4c60c4400f29311d96bca9ec5753ef"
     },
     "arxiv-submission.tar.gz": {
-      "bytes": 225459,
-      "sha256": "d845a4076886ae71f5f104f67834332db79b4bfe3e34bc7484178361eec7520b"
+      "bytes": 187495,
+      "sha256": "c019e6e6bb6013f15e7938b9a87f90e220eea6f7e8c88e610945bd7771b665bf"
     },
     "figures/fig1_macro_band_and_defects.pdf": {
-      "bytes": 52173,
-      "sha256": "6fb921c1e5fd5e94fe991fe5d7339bf832c9e7520bdd48b40598e7148aa02921"
+      "bytes": 44102,
+      "sha256": "6c2d72c33258ad01b370ef1f5128f4ab48be62fd231dacaf85a17d11e2a969f4"
     },
     "figures/fig1_macro_band_and_defects.png": {
       "bytes": 393268,
       "sha256": "5d8f306651446de7e305d207ce3ee2df8c6a317629c38113df02af429603b42a"
     },
     "figures/fig2_enclosures_and_verification.pdf": {
-      "bytes": 62820,
-      "sha256": "db635e51485f1e57a68c27645c05f4bf776c2051b00ca5c09412508ea35401ba"
+      "bytes": 52725,
+      "sha256": "f0c288960eeb5e337e2abf21e8c57f629079370d4bcfd5c99cf800a156126599"
     },
     "figures/fig2_enclosures_and_verification.png": {
       "bytes": 470417,
       "sha256": "d9127fbd4ffe5a6eff0e0ce12030245b2e6b97323d5edb3577f91019eb133cfe"
     },
     "figures/fig3_mps_deflation_and_chords.pdf": {
-      "bytes": 49527,
-      "sha256": "e878847ad42079895fde8ac49f8738a9df09d8d1ffb5544611867928205dc689"
+      "bytes": 41444,
+      "sha256": "46a59720325e6c61bb70c318938f2d16fbc1b995023723319ece74893bfddefb"
     },
     "figures/fig3_mps_deflation_and_chords.png": {
       "bytes": 291272,
       "sha256": "b72fb04539be16b7f34d57346045a7163737c3aa9382a038af1b90f112235be9"
     },
     "figures/fig4_gpu_scaling_and_lean_footprint.pdf": {
-      "bytes": 60835,
-      "sha256": "11950ecfb12798dbbf65b58e76486f007f2802643e01d1266e87d8d21a9c3d3a"
+      "bytes": 49182,
+      "sha256": "223155647bf1acea1387eccc2d601d473ad929d916a3d9e1099d4603e95efd3e"
     },
     "figures/fig4_gpu_scaling_and_lean_footprint.png": {
       "bytes": 457398,
       "sha256": "915039c5c0a847e64bf4b5117f231229a66223d86e91adc4b0a408a2f7c1d01b"
     },
     "manuscript.pdf": {
-      "bytes": 389733,
-      "sha256": "9e13dedbe5e8997113f75bc1e41a5799c4b8ba3338cacbccd47059552c8806fe"
+      "bytes": 351829,
+      "sha256": "b09fe2d350780977bb88bd3d0ea281bf27b2475e492dc12f71f827a30013e92b"
     },
     "manuscript.tex": {
       "bytes": 55153,

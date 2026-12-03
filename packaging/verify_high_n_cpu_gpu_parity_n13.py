@@ -29,9 +29,7 @@ import argparse
 from datetime import datetime, timezone
 import fcntl
 from fractions import Fraction
-import hashlib
 import json
-import math
 import os
 from pathlib import Path
 import struct
@@ -41,21 +39,31 @@ import tempfile
 import time
 from typing import Any
 
-ROOT = Path(__file__).resolve().parent.parent
-CPU_SRC = ROOT / "scripts" / "chebyshev_enclose_c2_cpu.cpp"
-COEFF_DIR = ROOT / "data" / "cheb_coeffs_c2"
-MERGED_PATH = ROOT / "results" / "enclosures_c2_option_c.json"
-RAW_PATHS = {
-    "option_b_core": ROOT / "results" / "enclosures_c2_macro.json",
-    "option_c_wing_pos": ROOT / "results" / "enclosures_wing_pos.json",
-    "option_c_wing_neg": ROOT / "results" / "enclosures_wing_neg.json",
-}
+_PKG_DIR = Path(__file__).resolve().parent
+if str(_PKG_DIR) not in sys.path:
+    sys.path.insert(0, str(_PKG_DIR))
+
+from verify_high_n_cpu_gpu_parity import (  # noqa: E402
+    COEFF_DIR,
+    CPU_SRC,
+    MERGED_PATH,
+    RAW_PATHS,
+    ROOT,
+    SEAM_TO_ID,
+    _canonical_lock_path,
+    _require_no_symlink_in_relpath,
+    find_raw_entry,
+    load_datasets,
+    load_json_strict,
+    parse_cpu_result,
+    require,
+    require_int,
+    require_pos_num,
+    sha256_file,
+)
+
 RECEIPT_PATH = ROOT / "packaging" / "high_n_cpu_gpu_parity_n13.json"
 
-SEAM_TO_ID = {"I": 0, "Rz": 1, "R4": 2, "Rx": 3}
-
-# Exact scaling ratio from n = 13 (K = 204) to n = 14 (K = 228) on S^z blocks M = 0..n:
-# dim_M grows by ~2.86x, orbit reps grow by ~3*(13/14) = 2.79x, K grows by 228/204 = 1.118x -> ~8.9x.
 N14_SCALE_FACTOR = 8.9
 N14_BUDGET_S = 1500.0
 
@@ -65,94 +73,6 @@ SCHEDULE_N13: list[tuple[str, str, int, str]] = [
     ("option_c_wing_pos", "50_200", 13, "I"),
 ]
 OPTIONAL_N14_CASE: tuple[str, str, int, str] = ("option_b_core", "0_200", 14, "I")
-
-
-def fail(msg: str) -> None:
-    raise RuntimeError(msg)
-
-
-def require(cond: bool, msg: str) -> None:
-    if not cond:
-        fail(msg)
-
-
-def require_int(val: Any, label: str) -> int:
-    if type(val) is not int:
-        fail(f"{label} must be an exact int, got {type(val).__name__}: {val!r}")
-    return val
-
-
-def require_pos_num(val: Any, label: str) -> float:
-    require(
-        type(val) in (int, float, Fraction) and not isinstance(val, bool) and math.isfinite(float(val)) and float(val) > 0.0,
-        f"Expected finite positive number for {label}, got {val!r}",
-    )
-    return float(val)
-
-
-def sha256_file(path: Path) -> str:
-    h = hashlib.sha256()
-    with open(path, "rb") as f:
-        for chunk in iter(lambda: f.read(1 << 20), b""):
-            h.update(chunk)
-    return h.hexdigest()
-
-
-def _no_dup_pairs(pairs: list[tuple[str, Any]]) -> dict[str, Any]:
-    out: dict[str, Any] = {}
-    for k, v in pairs:
-        if k in out:
-            fail(f"Duplicate JSON key: {k!r}")
-        out[k] = v
-    return out
-
-
-def load_json_strict(path: Path) -> Any:
-    return json.loads(
-        path.read_text(encoding="utf-8"),
-        parse_float=Fraction,
-        object_pairs_hook=_no_dup_pairs,
-    )
-
-
-def find_raw_entry(raw_entries: dict[str, Any], p_D: int, S_H: int, n: int, seam: str) -> dict[str, Any]:
-    matches = [
-        v
-        for v in raw_entries.values()
-        if require_int(v["p_D"], "raw.p_D") == p_D
-        and require_int(v["S_H"], "raw.S_H") == S_H
-        and require_int(v["n"], "raw.n") == n
-        and v["seam"] == seam
-    ]
-    require(len(matches) == 1, f"Expected 1 raw entry for ({p_D}/{S_H}, n={n}, {seam}), found {len(matches)}")
-    return matches[0]
-
-
-def parse_cpu_result(stdout: str) -> dict[str, int | float]:
-    lines = [ln.strip() for ln in stdout.splitlines() if ln.strip().startswith("RESULT ")]
-    require(len(lines) == 1, f"Expected 1 RESULT line from CPU engine, got {len(lines)}: {stdout!r}")
-    parsed: dict[str, int | float] = {}
-    for tok in lines[0].split()[1:]:
-        require("=" in tok, f"Malformed RESULT token: {tok!r}")
-        k, v = tok.split("=", 1)
-        if k == "elapsed_s":
-            parsed[k] = float(v)
-        else:
-            parsed[k] = int(v)
-    return parsed
-
-
-def load_datasets() -> tuple[dict[str, Any], dict[str, dict[str, Any]]]:
-    merged = load_json_strict(MERGED_PATH)
-    merged_entries = merged["entries"]
-    require(isinstance(merged_entries, dict) and len(merged_entries) == 1452, "Invalid merged enclosures JSON")
-    raw_by_source: dict[str, dict[str, Any]] = {}
-    for label, path in RAW_PATHS.items():
-        d = load_json_strict(path)
-        ents = d["entries"] if isinstance(d, dict) and "entries" in d else d
-        require(isinstance(ents, dict) and len(ents) > 0, f"Invalid raw enclosures JSON: {path.name}")
-        raw_by_source[label] = ents
-    return merged_entries, raw_by_source
 
 
 def _pack_flock(lock_type: int) -> bytes:
@@ -424,6 +344,14 @@ def run_replay(threads: int) -> None:
         n13_ref_s = float(results[0]["cpu_elapsed_s"])
         projected_n14_s = round(n13_ref_s * N14_SCALE_FACTOR, 1)
         n14_attempted = projected_n14_s <= N14_BUDGET_S
+        n14_info: dict[str, Any] = {
+            "n14_sample_attempted": n14_attempted,
+            "n13_reference_key": results[0]["key"],
+            "n13_reference_elapsed_s": n13_ref_s,
+            "scale_factor_n13_to_n14": N14_SCALE_FACTOR,
+            "projected_n14_elapsed_s": projected_n14_s,
+            "budget_threshold_s": N14_BUDGET_S,
+        }
         if n14_attempted:
             print(
                 f"[INFO] Projected n=14 runtime ({projected_n14_s:.1f}s) <= {N14_BUDGET_S:.0f}s budget; running n=14 sample...",
@@ -433,29 +361,13 @@ def run_replay(threads: int) -> None:
             results.append(
                 _run_one_case(cpu_bin, merged_entries, raw_by_source, src, anchor_id, n, seam, threads, "[n=14]")
             )
-            n14_info: dict[str, Any] = {
-                "n14_sample_attempted": True,
-                "n13_reference_key": results[0]["key"],
-                "n13_reference_elapsed_s": n13_ref_s,
-                "scale_factor_n13_to_n14": N14_SCALE_FACTOR,
-                "projected_n14_elapsed_s": projected_n14_s,
-                "budget_threshold_s": N14_BUDGET_S,
-            }
         else:
             print(
                 f"[INFO] Projected n=14 runtime ({projected_n14_s:.1f}s ≈ {projected_n14_s / 3600.0:.2f} hr) "
                 f"> {N14_BUDGET_S:.0f}s local budget; skipping n=14 sample.",
                 flush=True,
             )
-            n14_info = {
-                "n14_sample_attempted": False,
-                "n13_reference_key": results[0]["key"],
-                "n13_reference_elapsed_s": n13_ref_s,
-                "scale_factor_n13_to_n14": N14_SCALE_FACTOR,
-                "projected_n14_elapsed_s": projected_n14_s,
-                "budget_threshold_s": N14_BUDGET_S,
-                "status": "projected_runtime_exceeds_1500s_local_budget",
-            }
+            n14_info["status"] = "projected_runtime_exceeds_1500s_local_budget"
 
     total_elapsed = round(time.monotonic() - t_start, 3)
     receipt = {
@@ -489,11 +401,7 @@ def run_replay(threads: int) -> None:
         "all_bit_exact": True,
         "cases": results,
     }
-    # Acquire canonical workspace-wide POSIX F_WRLCK lock shared with generate_figures.py,
-    # build_ship_package.py, verify_high_n_cpu_gpu_parity.py, and stamp_doi.sh before writing receipt.
-    lock_dir = Path(os.path.realpath("/tmp"))
-    root_hash = hashlib.sha256(str(ROOT.resolve()).encode("utf-8")).hexdigest()[:16]
-    lock_path = lock_dir / f"rs9_c2_macro_stamp_{root_hash}.lock"
+    lock_path = _canonical_lock_path(ROOT)
     lock_fh = open(lock_path, "a+", encoding="utf-8")
     try:
         fcntl.fcntl(lock_fh.fileno(), fcntl.F_SETLK, _pack_flock(fcntl.F_WRLCK))
@@ -501,6 +409,7 @@ def run_replay(threads: int) -> None:
         lock_fh.close()
         raise SystemExit(f"ERROR: Another build/stamp/figure process holds exclusive lock {lock_path}")
     try:
+        _require_no_symlink_in_relpath(ROOT, RECEIPT_PATH.relative_to(ROOT))
         RECEIPT_PATH.parent.mkdir(parents=True, exist_ok=True)
         fd, tmp_name = tempfile.mkstemp(prefix=".high_n13_parity.", suffix=".tmp", dir=str(RECEIPT_PATH.parent))
         os.close(fd)
