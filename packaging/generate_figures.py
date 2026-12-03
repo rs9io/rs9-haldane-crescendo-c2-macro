@@ -28,7 +28,7 @@ from __future__ import annotations
 import os
 import sys
 sys.dont_write_bytecode = True
-os.environ["SOURCE_DATE_EPOCH"] = "1796256000"
+os.environ["SOURCE_DATE_EPOCH"] = "1796342400"
 
 import argparse
 import atexit
@@ -130,9 +130,12 @@ def save_dual(fig: plt.Figure, out_dir: Path, stem: str) -> None:
     fig.savefig(png_path, format="png", dpi=300, bbox_inches="tight", pad_inches=0.08, metadata=PNG_METADATA)
     plt.close(fig)
 
-    # Verify zero Private-Use-Area Unicode codepoints in vector PDF text extraction
+    # Verify zero Private-Use-Area Unicode codepoints (BMP + Planes 15/16) in vector PDF text extraction
     txt = subprocess.run([PDFTOTEXT_BIN, str(pdf_path), "-"], capture_output=True, text=True, check=True).stdout
-    pua = sorted({hex(ord(ch)) for ch in txt if 0xE000 <= ord(ch) <= 0xF8FF})
+    pua = sorted({
+        hex(ord(ch)) for ch in txt
+        if (0xE000 <= ord(ch) <= 0xF8FF) or (0xF0000 <= ord(ch) <= 0xFFFFD) or (0x100000 <= ord(ch) <= 0x10FFFD)
+    })
     require(not pua, f"Private-Use-Area glyphs {pua} detected in {pdf_path.name}")
 
 
@@ -216,9 +219,9 @@ def make_fig1(fc: dict, out_dir: Path) -> None:
     )
 
     bars = [
-        (-0.15, 0.25, 3.06, 0.44, NAVY, "Option C (headline): $[-3/20,\\,1/4]$\n$\\Delta D = 0.400$ (32 chords, 33 anchors)"),
-        (-0.10, 0.15, 2.26, 0.40, BLUE, "Option B (nested): $[-1/10,\\,3/20]$\n$\\Delta D = 0.250$ (14 chords, 15 anchors)"),
-        (-0.05, 0.05, 1.50, 0.36, TEAL, "Option A (nested): $[-1/20,\\,1/20]$\n$\\Delta D = 0.100$ (4 chords, 5 anchors)"),
+        (-0.15, 0.25, 3.06, 0.44, NAVY, "Full band: $[-3/20,\\,1/4]$\n$\\Delta D = 0.400$ (32 chords, 33 anchors)"),
+        (-0.10, 0.15, 2.26, 0.40, BLUE, "Intermediate sub-band: $[-1/10,\\,3/20]$\n$\\Delta D = 0.250$ (14 chords, 15 anchors)"),
+        (-0.05, 0.05, 1.50, 0.36, TEAL, "Central sub-band: $[-1/20,\\,1/20]$\n$\\Delta D = 0.100$ (4 chords, 5 anchors)"),
     ]
     for x0, x1, y, h, col, lbl in bars:
         rect = mpatches.FancyBboxPatch(
@@ -303,7 +306,14 @@ def make_fig1(fc: dict, out_dir: Path) -> None:
     save_dual(fig, out_dir, "fig1_macro_band_and_defects")
 
 
-def make_fig2(fc: dict, enc: dict, arb: dict, high_n_rec: dict | None, out_dir: Path) -> None:
+def make_fig2(
+    fc: dict,
+    enc: dict,
+    arb: dict,
+    high_n_rec: dict | None,
+    high_n13_rec: dict | None,
+    out_dir: Path,
+) -> None:
     canon_a = load_canonical_shifts()
 
     bloch_max_rel = 0.0
@@ -344,7 +354,17 @@ def make_fig2(fc: dict, enc: dict, arb: dict, high_n_rec: dict | None, out_dir: 
     if high_n_rec is not None:
         hn_cases = int(high_n_rec["summary"]["total_cases"])
         hn_ints = int(high_n_rec["summary"]["total_exact_integer_checks"])
-        hn_label = f"High-$n$ CPU=GPU parity\n({hn_cases} cases, $n{{=}}11,12$; {hn_ints} ints)"
+        n_desc = "$n{=}11,12$"
+        if high_n13_rec is not None:
+            s13 = high_n13_rec["summary"]
+            n13_cases = int(s13["total_cases"])
+            n13_ints = int(s13["total_exact_integer_checks"])
+            hn_cases += n13_cases
+            hn_ints += n13_ints
+            ns_extra = sorted({int(c["n"]) for c in high_n13_rec["cases"]})
+            n_max_hi = max(ns_extra) if ns_extra else 13
+            n_desc = f"$n{{=}}11$–${n_max_hi}$" if n_max_hi >= 13 else "$n{=}11,12$"
+        hn_label = f"High-$n$ CPU=GPU parity\n({hn_cases} cases, {n_desc}; {hn_ints} ints)"
     else:
         hn_label = "High-$n$ CPU=GPU parity\n(pending receipt)"
 
@@ -357,12 +377,12 @@ def make_fig2(fc: dict, enc: dict, arb: dict, high_n_rec: dict | None, out_dir: 
     arb_v2_max = float(arb["max_rad_V2"])
     rows = [
         ("Chebyshev/Bessel & Cholesky\n(13/13 tables; 34 int64 shifts)", None, "0 (exact integer)", TEAL),
-        ("Low-$n$ CPU=GPU + 4-GPU gate\n(120 rec $n{\\leq}8$ + 4-GPU $n{=}12$)", None, "0 (bit-exact 256-bit)", TEAL),
+        ("Low-$n$ CPU=GPU + 4-GPU check\n(120 rec $n{\\leq}8$ + 4-GPU $n{=}12$)", None, "0 (bit-exact 256-bit)", TEAL),
         (hn_label, None, "0 (bit-exact 256-bit)", TEAL),
         ("60-digit Arb containment ($n{\\leq}6$)\n(192/192 checks + 11 neg CLI)", arb_v2_max, rf"$\max r_V \leq {sci_tex_ceil(arb_v2_max, 2)}$", NAVY),
         ("Lean AnchorData boxes (2,904 cells)\n(raw $\\leq 5.37\\times 10^{-9}$; $10^{-9}$ grid)", max_v_half, rf"$\max r_V \leq {sci_tex_ceil(max_v_half_q, 2)}$", NAVY),
         (f"AnchorShiftBridge Taylor-5\n(pure-Lean $|x|\\leq {sci_tex_exact(global_max_x, 3)}$)", global_rem5, rf"$\mathrm{{rem}}_5 \leq {sci_tex_ceil(global_rem5_q, 2)}$", BLUE),
-        (f"FP64 Bloch diag. ($n{{=}}10,12$)\n({bloch_scalar_total}/{bloch_scalar_total} checks; all 3 rigs)", bloch_max_rel, rf"$\max\mathrm{{rel}} \leq {sci_tex_ceil(bloch_max_rel, 2)}$", AMBER),
+        (f"FP64 Bloch diag. ($n{{=}}10,12$)\n({bloch_scalar_total}/{bloch_scalar_total} checks; full band)", bloch_max_rel, rf"$\max\mathrm{{rel}} \leq {sci_tex_ceil(bloch_max_rel, 2)}$", AMBER),
         (f"FP64 Lanczos ($b{{=}}22$ $Z,W_V$ rel)\n(1,452/1,452; $b{{=}}14$ lb $\\leq {sci_tex_ceil(lanczos_b14_under, 2)}$)", lanczos_b22_max, rf"$\max\mathrm{{rel}} \leq {sci_tex_ceil(lanczos_b22_max, 2)}$", AMBER),
     ]
     y_pos = [8.2, 7.1, 6.0, 4.9, 3.8, 2.7, 1.15, 0.05]
@@ -405,7 +425,7 @@ def make_fig2(fc: dict, enc: dict, arb: dict, high_n_rec: dict | None, out_dir: 
     ds_sorted = sorted(canon_a.keys())
     rig_styles = {
         "option_c_wing_neg": (CRIMSON, "s", "Neg. wing (8 anchors)"),
-        "option_b_core": (NAVY, "o", "Core rig (15 anchors)"),
+        "option_b_core": (NAVY, "o", "Central band (15 anchors)"),
         "option_c_wing_pos": (TEAL, "^", "Pos. wing (10 anchors)"),
     }
     axR_top.plot([float(d) for d in ds_sorted], [float(canon_a[d]) for d in ds_sorted],
@@ -526,7 +546,7 @@ def make_fig3(fc: dict, mps: dict, out_dir: Path) -> None:
     save_dual(fig, out_dir, "fig3_mps_deflation_and_chords")
 
 
-def make_fig4(enc: dict, billing: dict, lc_rec: dict, out_dir: Path) -> None:
+def make_fig4(enc: dict, lc_rec: dict, out_dir: Path) -> None:
     entries = list(enc["entries"].values())
     by_seam_n: dict[str, dict[int, list[float]]] = {s: defaultdict(list) for s in ("I", "Rz", "R4", "Rx")}
     for e in entries:
@@ -579,14 +599,13 @@ def make_fig4(enc: dict, billing: dict, lc_rec: dict, out_dir: Path) -> None:
     ax1.text(14.16, n14_i, f"{n14_i:.0f} s", va="center", ha="left", fontsize=7.5, fontweight="bold", color=NAVY)
 
     tot_gpu_s = sum(float(e["elapsed_s"]) for e in entries)
+    n14_pct = 100.0 * sum(sum(by_seam_n[s][14]) for s in ("I", "Rz", "R4", "Rx")) / tot_gpu_s
     rx14_pct = 100.0 * sum(by_seam_n["Rx"][14]) / tot_gpu_s
-    tot_usd_ceil = math.ceil(float(billing["total_estimated_spend_usd"]) * 100.0) / 100.0
     ax1.text(
         4.15, 720.0,
         f"1,452 records across 33 anchors\n"
-        f"Kernel sum: {tot_gpu_s/3600:.2f} rig-hr ($n{{=}}14\\;R_x$: {rx14_pct:.1f}%)\n"
-        f"Cloud spend: {tot_usd_ceil:.2f} USD est.\n"
-        f"(3 prod. 4x RTX 5090 + 1 aborted node)",
+        f"$n{{=}}14$: {n14_pct:.1f}% of total kernel time\n"
+        f"$n{{=}}14\\;R_x$: {rx14_pct:.1f}% (4 $D_2$-parity blocks)",
         fontsize=7.2, color="#0F172A", va="top", ha="left",
         bbox=dict(boxstyle="round,pad=0.30", facecolor="#F8FAFC", edgecolor="#CBD5E1", lw=0.8),
     )
@@ -595,7 +614,7 @@ def make_fig4(enc: dict, billing: dict, lc_rec: dict, out_dir: Path) -> None:
     ax1.set_ylim(0.18, 3500.0)
     ax1.set_xticks(ns)
     ax1.set_xlabel(r"Ring size $n$ (Hilbert space $\dim = 3^n$, up to $4{,}782{,}969$ at $n = 14$)")
-    ax1.set_ylabel("Wall-clock time per record (seconds, 4x RTX 5090)")
+    ax1.set_ylabel("Wall-clock time per record (seconds)")
     ax1.set_title("(a) 128-Bit Integer CUDA Scaling Across the Four $D_4$ Seams")
     ax1.grid(True, which="major", linestyle=":", alpha=0.7)
     ax1.legend(loc="lower right", frameon=True, facecolor="white", edgecolor="#E2E8F0", fontsize=7.4)
@@ -685,6 +704,7 @@ def _promote_staged_outputs(
     backup_root: Path,
     rels: list[Path],
     preserve_flag: list[bool],
+    expected_live_inputs: dict[Path, str] | None = None,
 ) -> None:
     """Lock-serialized, rollback-protected per-file os.replace promotion (atomic per file,
     not a single-syscall multi-file directory snapshot)."""
@@ -700,6 +720,17 @@ def _promote_staged_outputs(
     promo_exc: BaseException | None = None
     try:
         try:
+            # Verify live input sources (manuscript.tex, README_PUBLIC.md) did not change during build
+            if expected_live_inputs:
+                for in_rel, exp_sha in expected_live_inputs.items():
+                    _require_no_symlink_in_relpath(live_root, in_rel)
+                    live_in = live_root / in_rel
+                    require(live_in.is_file(), f"Live input vanished during build: {in_rel}")
+                    cur_sha = hashlib.sha256(live_in.read_bytes()).hexdigest()
+                    require(
+                        cur_sha == exp_sha,
+                        f"Live input {in_rel} changed concurrently during build ({cur_sha} != {exp_sha}); refusing stale promotion.",
+                    )
             for rel in rels:
                 live = live_root / rel
                 if live.is_file():
@@ -726,6 +757,17 @@ def _promote_staged_outputs(
                     created_new.append(rel)
                 else:
                     replaced_existing.append(rel)
+            # Post-promotion verification: if any live input changed during staging/promotion, roll back cleanly!
+            if expected_live_inputs:
+                for in_rel, exp_sha in expected_live_inputs.items():
+                    _require_no_symlink_in_relpath(live_root, in_rel)
+                    live_in = live_root / in_rel
+                    require(live_in.is_file(), f"Live input vanished during promotion: {in_rel}")
+                    cur_sha = hashlib.sha256(live_in.read_bytes()).hexdigest()
+                    require(
+                        cur_sha == exp_sha,
+                        f"Live input {in_rel} changed during promotion ({cur_sha} != {exp_sha}); rolling back promoted outputs.",
+                    )
         except BaseException as exc:
             promo_exc = exc
             for rel in created_new:
@@ -832,7 +874,6 @@ def main() -> None:
         mps = json.loads((DATA_DIR / "mps_chord_certs_all32.json").read_text(encoding="utf-8"))
         enc = json.loads((RESULTS_DIR / "enclosures_c2_option_c.json").read_text(encoding="utf-8"))
         arb = json.loads((DATA_DIR / "preflight_c2_arb_report.json").read_text(encoding="utf-8"))
-        billing = json.loads((RESULTS_DIR / "vast_billing_receipt.json").read_text(encoding="utf-8"))
         lc_rec = json.loads((RESULTS_DIR / "leanchecker_fresh_receipt.json").read_text(encoding="utf-8"))
 
         hn_path = PKG_DIR / "high_n_cpu_gpu_parity_receipt.json"
@@ -844,6 +885,21 @@ def main() -> None:
                 sys.path.insert(0, str(PKG_DIR))
             vhn = importlib.import_module("verify_high_n_cpu_gpu_parity")
             high_n_rec = vhn.verify_receipt_readonly(quiet=True)
+
+        hn13_path = PKG_DIR / "high_n_cpu_gpu_parity_n13.json"
+        high_n13_rec = None
+        if args.require_high_n_parity or hn13_path.is_file():
+            require(hn13_path.is_file(), f"Missing required {hn13_path.relative_to(ROOT)}")
+            if str(PKG_DIR) not in sys.path:
+                sys.path.insert(0, str(PKG_DIR))
+            vhn13 = importlib.import_module("verify_high_n_cpu_gpu_parity_n13")
+            # Validate AND return parsed receipt in-process under exclusive lock (zero TOCTOU)
+            high_n13_rec = vhn13.verify_receipt_readonly(quiet=True)
+            require(
+                high_n13_rec.get("all_bit_exact") is True
+                and int(high_n13_rec["summary"]["mismatches"]) == 0,
+                f"Invalid n=13 parity receipt in {hn13_path.relative_to(ROOT)}",
+            )
 
         # Preflight live target directories for symlinks before staging
         has_audit = (ROOT / "audit").is_dir()
@@ -864,6 +920,10 @@ def main() -> None:
 
         shutil.copytree(PKG_DIR, stage_root / "packaging")
         shutil.copytree(SHIP_DIR, stage_root / "ship_package")
+        expected_live_inputs = {
+            Path("ship_package/manuscript.tex"): hashlib.sha256((stage_root / "ship_package" / "manuscript.tex").read_bytes()).hexdigest(),
+            Path("ship_package/README_PUBLIC.md"): hashlib.sha256((stage_root / "ship_package" / "README_PUBLIC.md").read_bytes()).hexdigest(),
+        }
         (stage_root / "data").mkdir(parents=True, exist_ok=True)
         for df in ("macro_band_filter_certs.json", "mps_chord_certs_all32.json"):
             shutil.copy2(DATA_DIR / df, stage_root / "data" / df)
@@ -872,9 +932,9 @@ def main() -> None:
 
         stage_figs = stage_root / "ship_package" / "figures"
         make_fig1(fc, stage_figs)
-        make_fig2(fc, enc, arb, high_n_rec, stage_figs)
+        make_fig2(fc, enc, arb, high_n_rec, high_n13_rec, stage_figs)
         make_fig3(fc, mps, stage_figs)
-        make_fig4(enc, billing, lc_rec, stage_figs)
+        make_fig4(enc, lc_rec, stage_figs)
 
         # Rebuild & verify manuscript.pdf, arxiv-submission.tar.gz, SHIP_MANIFEST.json,
         # and audit/ARXIV_REBUILD_VERIFY.log inside the same stage so figures and package
@@ -894,7 +954,9 @@ def main() -> None:
         )
         require(proc.returncode == 0, f"Staged ship_package rebuild failed:\n{proc.stdout}\n{proc.stderr}")
 
-        _promote_staged_outputs(ROOT, stage_root, backup_root, promote_rels, preserve_on_incomplete)
+        _promote_staged_outputs(
+            ROOT, stage_root, backup_root, promote_rels, preserve_on_incomplete, expected_live_inputs=expected_live_inputs
+        )
         for rel in fig_rels:
             print(f"[FIG] Promoted {rel.as_posix()}")
         print(proc.stdout.strip())

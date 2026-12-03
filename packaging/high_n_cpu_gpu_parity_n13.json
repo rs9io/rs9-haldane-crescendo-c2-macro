@@ -1,0 +1,143 @@
+{
+  "schema": "rs9-haldane-c2-high-n-cpu-gpu-parity-n13-v1",
+  "author": "Dale Richards-Smith, RS9 Systems (lab@rs9.com.au)",
+  "generated_utc": "2026-12-03T17:02:43Z",
+  "engine_source": "scripts/chebyshev_enclose_c2_cpu.cpp",
+  "compile_flags": "clang++ -O3 -std=c++17 -pthread",
+  "threads": 20,
+  "total_elapsed_s": 9677.002,
+  "input_sha256": {
+    "scripts/chebyshev_enclose_c2_cpu.cpp": "864eebdb5bcca18574ce5af2d1238d5ba741834ff24a9736a0eb82d9e63ac347",
+    "results/enclosures_c2_option_c.json": "f367677f6705dd6ee4c2db5abda51e91cd45898e3cd268369c69d23591e25224",
+    "results/enclosures_c2_macro.json": "358115b4bc7aadcbd057a3d97f412ff8d43eb9cad552098ce1f53be8d3738253",
+    "results/enclosures_wing_pos.json": "b6c32d6e5e69ccbba562d5a0c40d772c749034261325048dd67c918ac94aff3f",
+    "results/enclosures_wing_neg.json": "8522a5dbbd6ade4de4d7a0d859ea8d2914d0670113d21e249a0d4ca2b81ca024"
+  },
+  "n14_feasibility": {
+    "n14_sample_attempted": false,
+    "n13_reference_key": "0_200_13_Rz",
+    "n13_reference_elapsed_s": 3640.039,
+    "scale_factor_n13_to_n14": 8.9,
+    "projected_n14_elapsed_s": 32396.3,
+    "budget_threshold_s": 1500.0,
+    "status": "projected_runtime_exceeds_1500s_local_budget"
+  },
+  "summary": {
+    "total_cases": 3,
+    "n13_cases": 3,
+    "n14_cases": 0,
+    "datasets_covered_n13": [
+      "option_b_core",
+      "option_c_wing_neg",
+      "option_c_wing_pos"
+    ],
+    "seams_covered_n13": [
+      "I",
+      "Rz"
+    ],
+    "n13_keys": [
+      "0_200_13_Rz",
+      "-30_200_13_I",
+      "50_200_13_I"
+    ],
+    "temperatures_per_case": [
+      14,
+      22
+    ],
+    "exact_integers_per_case": [
+      "W1",
+      "WV1",
+      "W2",
+      "WV2"
+    ],
+    "total_exact_integer_checks": 12,
+    "mismatches": 0
+  },
+  "all_bit_exact": true,
+  "cases": [
+    {
+      "key": "0_200_13_Rz",
+      "source_label": "option_b_core",
+      "source_file": "results/enclosures_c2_macro.json",
+      "anchor_id": "0_200",
+      "p_D": 0,
+      "S_H": 200,
+      "D_rational": "0/1",
+      "n": 13,
+      "seam": "Rz",
+      "E_num": 289,
+      "W": 16,
+      "K": 204,
+      "Q_bits": 88,
+      "b1": 14,
+      "b2": 22,
+      "coeff_file": "c_W16_K204_b14_22.txt",
+      "coeff_sha256": "c34c27f286a07f6d4ea509e8ee76d3e9cae20bf24cf43947ba449c42c099203a",
+      "total_mult": 1594323,
+      "W1": 42703800281741011591665943815614881124688965066587,
+      "WV1": 362524994048919576083096567898434040703613425412774,
+      "W2": 516154432644367976212924663888423696244684850583,
+      "WV2": 4382657256918748091655866317457631168277696744998,
+      "cpu_elapsed_s": 3640.039,
+      "matches_merged": true,
+      "matches_raw": true,
+      "all_4_bit_exact": true
+    },
+    {
+      "key": "-30_200_13_I",
+      "source_label": "option_c_wing_neg",
+      "source_file": "results/enclosures_wing_neg.json",
+      "anchor_id": "-30_200",
+      "p_D": -30,
+      "S_H": 200,
+      "D_rational": "-3/20",
+      "n": 13,
+      "seam": "I",
+      "E_num": 310,
+      "W": 17,
+      "K": 216,
+      "Q_bits": 88,
+      "b1": 14,
+      "b2": 22,
+      "coeff_file": "c_W17_K216_b14_22.txt",
+      "coeff_sha256": "64d5305dd0c9246a00004cb5f0ba20305f92ecf0bc86fb99ab2e930020590eab",
+      "total_mult": 1594323,
+      "W1": 10643721373972193905113465530593684840378959805875,
+      "WV1": 96459205786382151825548811987262576639229042700966,
+      "W2": 58450422301866637379052227719125083554480586941,
+      "WV2": 529677837721609969641871622367184310090195866736,
+      "cpu_elapsed_s": 2908.961,
+      "matches_merged": true,
+      "matches_raw": true,
+      "all_4_bit_exact": true
+    },
+    {
+      "key": "50_200_13_I",
+      "source_label": "option_c_wing_pos",
+      "source_file": "results/enclosures_wing_pos.json",
+      "anchor_id": "50_200",
+      "p_D": 50,
+      "S_H": 200,
+      "D_rational": "1/4",
+      "n": 13,
+      "seam": "I",
+      "E_num": 259,
+      "W": 17,
+      "K": 216,
+      "Q_bits": 88,
+      "b1": 14,
+      "b2": 22,
+      "coeff_file": "c_W17_K216_b14_22.txt",
+      "coeff_sha256": "64d5305dd0c9246a00004cb5f0ba20305f92ecf0bc86fb99ab2e930020590eab",
+      "total_mult": 1594323,
+      "W1": 2705256923101766393641502041524439841809916993088,
+      "WV1": 21638892744722054995129784464559061572120379299796,
+      "W2": 6785481538628080516872375372508175969091982134,
+      "WV2": 54280510947100554419009419278534221408453451296,
+      "cpu_elapsed_s": 3125.319,
+      "matches_merged": true,
+      "matches_raw": true,
+      "all_4_bit_exact": true
+    }
+  ]
+}

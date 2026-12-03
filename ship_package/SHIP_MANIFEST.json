@@ -1,5 +1,5 @@
 {
-  "abstract_chars": 1805,
+  "abstract_chars": 1818,
   "affiliation": "RS9 Systems (rs9.com.au)",
   "arxiv_archive": "arxiv-submission.tar.gz",
   "arxiv_archive_format": "posix-ustar-deterministic-gzip",
@@ -8,32 +8,32 @@
   "cross_list": [
     "cond-mat.str-el"
   ],
-  "date": "2026-12-03",
-  "doi": "10.5281/zenodo.24784704",
+  "date": "2026-12-04",
+  "doi": "10.5281/zenodo.24793405",
   "files": {
     "README_PUBLIC.md": {
-      "bytes": 7437,
-      "sha256": "3a1b25a1da392001513fc5e2303342b32e95bd6547ef07306998c89db43c96bd"
+      "bytes": 7660,
+      "sha256": "0987b3bfc67336b48a0e4fb8381269950f4c60c4400f29311d96bca9ec5753ef"
     },
     "arxiv-submission.tar.gz": {
-      "bytes": 219307,
-      "sha256": "67ba6afc49759c9b5ebca3a8b4665ce9ea12ff13e8fe46727efd70736d4d4c71"
+      "bytes": 225459,
+      "sha256": "d845a4076886ae71f5f104f67834332db79b4bfe3e34bc7484178361eec7520b"
     },
     "figures/fig1_macro_band_and_defects.pdf": {
-      "bytes": 52304,
-      "sha256": "4508a0a564e8dc9202154c79a64d06e54c2d46747327175b19ee88e21b9a30f3"
+      "bytes": 52173,
+      "sha256": "6fb921c1e5fd5e94fe991fe5d7339bf832c9e7520bdd48b40598e7148aa02921"
     },
     "figures/fig1_macro_band_and_defects.png": {
-      "bytes": 397149,
-      "sha256": "8bfcfb92a3083023303b940b1bc81ad65383e915148b5773407e3317f4ede8dc"
+      "bytes": 393268,
+      "sha256": "5d8f306651446de7e305d207ce3ee2df8c6a317629c38113df02af429603b42a"
     },
     "figures/fig2_enclosures_and_verification.pdf": {
-      "bytes": 57397,
-      "sha256": "ad7ffaecc3497f8a8b69ba3571c0e8b4b87adabe07d66fe8443d05ed8f0633d9"
+      "bytes": 62820,
+      "sha256": "db635e51485f1e57a68c27645c05f4bf776c2051b00ca5c09412508ea35401ba"
     },
     "figures/fig2_enclosures_and_verification.png": {
-      "bytes": 471312,
-      "sha256": "f6bede5cf782ea3865ef9c4d8f642495f4d16fb3b6be6df94abfec823460fb89"
+      "bytes": 470417,
+      "sha256": "d9127fbd4ffe5a6eff0e0ce12030245b2e6b97323d5edb3577f91019eb133cfe"
     },
     "figures/fig3_mps_deflation_and_chords.pdf": {
       "bytes": 49527,
@@ -44,25 +44,25 @@
       "sha256": "b72fb04539be16b7f34d57346045a7163737c3aa9382a038af1b90f112235be9"
     },
     "figures/fig4_gpu_scaling_and_lean_footprint.pdf": {
-      "bytes": 61605,
-      "sha256": "c406751cd4540efdec6272e75326996b56c98cdcae14010ae697c360145834ce"
+      "bytes": 60835,
+      "sha256": "11950ecfb12798dbbf65b58e76486f007f2802643e01d1266e87d8d21a9c3d3a"
     },
     "figures/fig4_gpu_scaling_and_lean_footprint.png": {
-      "bytes": 471825,
-      "sha256": "644d3ad295e6c9afb528b2149c99e0796a69a5a2add95fbc8f2849b8aff10fda"
+      "bytes": 457398,
+      "sha256": "915039c5c0a847e64bf4b5117f231229a66223d86e91adc4b0a408a2f7c1d01b"
     },
     "manuscript.pdf": {
-      "bytes": 369009,
-      "sha256": "fdee3c3fa7a02ca32c2c8db59a9d9b20e390057467a3cb56b093d1fb2bc9ed8c"
+      "bytes": 389733,
+      "sha256": "9e13dedbe5e8997113f75bc1e41a5799c4b8ba3338cacbccd47059552c8806fe"
     },
     "manuscript.tex": {
-      "bytes": 47189,
-      "sha256": "7e62c87747bff7a8d20b359461b3b5e8fc0381b85cfc45d64f0bcdaa926a84b0"
+      "bytes": 55153,
+      "sha256": "ee7e32b45719f8f7baaaaed744bb412a9f406ca877da6953100ef9c5d08f54af"
     }
   },
-  "manuscript_pages": 10,
+  "manuscript_pages": 12,
   "release_status": "final_doi_stamped",
   "schema": "rs9.ship_manifest.v1",
   "subject": "math-ph",
-  "title": "Lean 4 Certification of a Macroscopic Uniform Finite-Volume Haldane Spectral-Gap Band"
+  "title": "Conditional Lean 4 Certification of a Macroscopic Uniform Finite-Volume Haldane Spectral-Gap Band"
 }
